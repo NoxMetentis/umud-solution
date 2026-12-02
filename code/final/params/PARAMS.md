@@ -27,12 +27,12 @@ Stage B (code/final/members.py, measure40.py):
   Trained on the competition training masks + public ImageNet encoders (lineage step 1).
 
 ## Further leaderboard-informed choices
-All are global per-device or per-layout choices (no per-image or per-clip value), allowed as design choices under the host ruling of 2026-11-12 (topics 757415, 739660). They are declared here because the choice was confirmed or selected after seeing public leaderboard scores.
+All are global per-device or per-layout choices (no per-image or per-clip value), They are declared here because each choice was confirmed or selected after seeing public leaderboard scores.
 - K1 / R_G1 anisotropy factors (Siemens 1.12, Lumify 0.84, T1200 0.907). The values come from physics (icon aspect, probe footprint). Adopting the stretch was confirmed on the leaderboard (0.288 vs 0.306).
 - PB bundle: PEXT (T1088 straight-aponeurosis FL top-up) and PPOOL (T1200 FL run mean). Both are label-free rules, adopted after a pre-registered leaderboard band.
 - G6CL selection (Lumify PA stretch 0.933 / 0.846). The factor is label-free, but it was selected after hand labels and a leaderboard score.
 - T1200 FL depth factor 0.5 and T1200 PA -0.54 deg (listed above; T1200 = 18 scenes, 90 of the 309 test images).
-Hand labels of test images (declared external data, host topic 690868) ship in this repository as `labels/user_test.v002.csv` and `labels/user_test_paclick.v001.csv`.
+Hand labels of test images (declared external data; see KNOWN_LIMITS.md section 4) ship in this repository as `labels/user_test.v002.csv` and `labels/user_test_paclick.v001.csv`.
 
 ## Option `--t1088-pa-undo`
 - Rule: on layout `telemed_1088x644_tif_lticks` only, PA += dI + dC. dI = ens11 PA of chain `g1f0` minus G3_a PA (undo of the calib_07ad is_click indicator);

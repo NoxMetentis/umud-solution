@@ -3,13 +3,13 @@
 # One command for path (a) of README.md: the submitted files from the cached member results, with sha256 checks.
 #   bash run_all.sh <TEST> <PUB> [OUT]
 #     <TEST> = folder with the 309 competition test images (test_set_v2), any file names, any order
-#     <PUB>  = root folder of the public partner dataset shivateja005/umud-solution-code-and-measurements (blend step only;
+#     <PUB>  = root folder of the public-solution dataset shivateja005/umud-solution-code-and-measurements (blend step only;
 #              pass "-" to skip the blend)
 #     [OUT]  = output folder (default out, in the current folder); set PYTHON=<interpreter> to choose Python (default python3)
-# Linux (the blend runs the partner's code, which imports `resource`). Packages: requirements.txt / ENVIRONMENT.md.
+# Linux (the blend runs the public solution's code, which imports `resource`). Packages: requirements.txt / ENVIRONMENT.md.
 # Exit code 0 only if every sha256 equals the submitted file. A renamed / shuffled copy of the test folder gives other bytes
-# (image_id = the new file names, rows sorted by them) and so exit code 1; compare such a run by content (verify/verify_kernel.py).
-# A subset or new images: see README 5 (--ocr-template-images, --frozen-anchors, --new-image-fallback, --public-test-folder).
+# (image_id = the new file names, rows sorted by them) and so exit code 1; compare such a run by content (verify/compare_csv.py).
+# A subset or new images: see README section 3 (--ocr-template-images, --frozen-anchors, --new-image-fallback, --public-test-folder).
 set -euo pipefail
 TEST="${1:?usage: bash run_all.sh <TEST> <PUB|-> [OUT]}"; PUB="${2:?usage: bash run_all.sh <TEST> <PUB|-> [OUT]}"; OUT="${3:-out}"
 D="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$OUT"; PY="${PYTHON:-python3}"   # paths are relative to the current folder

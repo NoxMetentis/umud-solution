@@ -5,10 +5,10 @@ Install: `pip install -r requirements.txt --extra-index-url https://download.pyt
 
 | Step | Packages / tools |
 |---|---|
-| our half from the member cache (`build_final.py`, scenario i) | numpy, pandas, scipy, pillow; any OS with Python 3.13 (Linux and Windows 11 give the same bytes); no system tool |
+| our half from the member cache (`build_final.py`, README section 2) | numpy, pandas, scipy, pillow; any OS with Python 3.13 (Linux and Windows 11 give the same bytes); no system tool |
 | our half from raw images (`--weights`) | as above + torch, torchvision, segmentation-models-pytorch 0.5.0, timm 1.0.26; `--paint-device cuda` needs an NVIDIA GPU and a CUDA build of torch 2.11.0 |
-| blend (`blend_public.py`, `run_all.sh`) | **Linux** (the partner's build stage imports the Unix-only module `resource`), bash, `sha256sum`; PyYAML, opencv-python-headless, scikit-image and openpyxl for the partner's code |
-| partner chain on new images (`partner_rebuild/`) | everything above + **Tesseract OCR 5** on the PATH (Apache-2.0; `apt-get install tesseract-ocr`), the partner's public dataset, the competition data, a CUDA GPU for the orientation stage unless `UMUD_ORIENT_CPU=1`. The chain refuses to run without Tesseract. The partner's build stage for the 309 test images does not call Tesseract |
+| blend (`blend_public.py`, `run_all.sh`) | **Linux** (the public solution's build stage imports the Unix-only module `resource`), bash, `sha256sum`; PyYAML, opencv-python-headless, scikit-image and openpyxl for the public solution's code |
+| public-solution chain on new images (`partner_rebuild/`) | everything above + **Tesseract OCR 5** on the PATH (Apache-2.0; `apt-get install tesseract-ocr`), the public solution's public dataset, the competition data, a CUDA GPU for the orientation stage unless `UMUD_ORIENT_CPU=1`. The chain refuses to run without Tesseract. The public solution's build stage for the 309 test images does not call Tesseract |
 
 Our own muscle-tag reader (`code/final/tags.py`) does not use Tesseract: it matches 10 word templates by normalised cross-correlation.
 Our chain runs used a machine with internet access for the pip installs and for the pretrained-encoder files that timm loads; a run with internet off was tested only for the cached path and the blend, not for the chain.
@@ -26,7 +26,7 @@ Kaggle Python image, CPU notebook, internet off (private Kaggle kernels built fr
 | segmentation-models-pytorch / timm | **0.5.0** / **1.0.26** (pip-installed over the image's 1.0.30; raw-image runs only) |
 
 Full `pip freeze` of that kernel (before those installs): `verify/pip_freeze_kaggle_cpu.txt`.
-A clean virtual environment built from `requirements.txt` alone was used to run scenario (i) on Windows 11 (with a stub for the Unix module `resource`, so only the blend step differs: one cell by 0.0001; `verify/RESULTS.md` section 9). On the Kaggle image the extra packages were already installed, which is why earlier runs did not need them.
+A clean virtual environment built from `requirements.txt` alone was used to run the reproduction of README section 2 on Windows 11 (with a stub for the Unix module `resource`, so only the blend step differs: one cell by 0.0001; `verify/RESULTS.md` section 9). On the Kaggle image the extra packages were already installed, which is why earlier runs did not need them.
 Our code also ran on Windows 11 with Python 3.13.3; from the same member cache the output bytes are identical on Windows and Linux.
 
 ## Painter training

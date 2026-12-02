@@ -41,7 +41,7 @@ The job bundles also held `vast_run.py`, the on-box runner of our private GPU-re
 original size padded to a multiple of 32, with horizontal-flip TTA. The submitted member cache was made from the maps these two jobs painted
 on their GPUs (`infer.py`, fp16 autocast), then measured (`measure40.py` members) and stored by `code/final/offline/make_cache.py`.
 
-## What cannot be traced exactly (stated honestly)
+## What cannot be traced exactly
 - **The v2 + v3 average of the GPU maps.** The submitted member cache was measured from averaged maps (`r2_test_v23` in our working tree). The rule is the
   one in `members.py` (`rint((v2 + v3) / 2)`), but the exact script that wrote those averaged GPU maps was not kept; the averaged
   maps were checked only indirectly (CPU repaint vs stored maps: at most 1-2 grey levels on about 0.3 % of pixels).

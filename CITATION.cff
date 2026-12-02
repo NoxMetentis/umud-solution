@@ -28,8 +28,8 @@ references:
       - name: "UMUD Challenge organisers"
     url: "https://www.kaggle.com/competitions/umud-challenge-muscle-architecture-in-ultrasound-data"
   - type: software
-    title: "UMUD solution code and measurements (public partner solution, final_A)"
+    title: "UMUD solution code and measurements (public solution by other authors, final_A)"
     authors:
-      - name: "Gaddam ShivaTeja and team"
+      - name: "Gaddam Shivateja"
     license: GPL-3.0-only
     url: "https://www.kaggle.com/datasets/shivateja005/umud-solution-code-and-measurements"

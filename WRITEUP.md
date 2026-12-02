@@ -48,7 +48,7 @@ images and writes its own member cache. Both share steps 5-8 byte for byte.
 | Competition training masks (aponeurosis 1048, fascicle 2761 with duplicates) | train the 3 painter U-Nets | CC BY-NC-SA (competition) | no (not redistributed) |
 | UMUD Expert Analysed Benchmark (OSF), 35 images x 7 experts ("expert35") | calibrators (PA, FL, MT), G6C Sigma/tau2, PEXT k*, F1 shrink b, PHYS_FL_RATIO, gate constants | CC-BY-4.0 | `labels/expert35_clean.v001.csv` (derived table) |
 | NeuAge Young/Old annotated set (UMUD OSF) | FL and MT calibrators; half A for G6C and PEXT | CC-BY-4.0 | not shipped (derived key, sha a253249b; the source is public on OSF) |
-| **Our own manual labels of test images** (declared external data, host topic 690868 / 758461) | see 3.1 | own work, released with the package | `labels/user_test.v002.csv`, `labels/user_test_paclick.v001.csv` |
+| **Our own manual labels of test images** (declared external data) | see 3.1 | own work, released with the package | `labels/user_test.v002.csv`, `labels/user_test_paclick.v001.csv` |
 | Public Kaggle notebooks (eason374, anat399, vera451) and Ritsche et al. 2022 (literature) | size gate behind the Siemens GM / RF PA shift (literal constants only) | public | constants in `lib_chain.py` |
 | ImageNet-pretrained encoders from timm (`convnext_small.in12k_ft_in1k`, `efficientnetv2_rw_s.ra2_in1k`) | painter initialisation | Apache-2.0 (timm pretrained configs) | downloaded by timm at training time |
 
@@ -62,6 +62,7 @@ They enter the prediction only as fitted coefficients:
   which reach PB_CLEAN only through the G6C delta) and in the step-4 safety net (`GLOBAL_FALLBACK`, never used on the test set).
 - The raw clicks behind these tables (clicks.jsonl, measures.csv per labelling session) are kept by the team and are not in this package.
 - Some leaderboard-informed selections below were also checked against these labels (stated per item).
+- Measured effect of removing these labels (label-free refit; our half 0.155 su per row, the blend 0.077 su; MT labels and OCR templates 0; LAYOUT_FALLBACK 0.0006 su; G6C 0.0055 su; Lumify at most 0.0034 su) and the benchmark comparison: `KNOWN_LIMITS.md` section 4.
 
 ## 4. Hand-set constants and their sources
 All files are in `code/final/params/` (made by `code/final/offline/freeze_params*.py`, not on the prediction path); declaration in
@@ -85,9 +86,9 @@ All files are in `code/final/params/` (made by `code/final/offline/freeze_params
 | Ruler width priors (`width_mm`) | per layout | self-calibrated consistency priors measured on the 309 test images (no label) |
 | Scene grouping thresholds | 14.0 / 16.0 | test neighbours <= 6.74, unrelated >= 18.17 (picture statistics, no label) |
 
-### 4.1 Leaderboard-informed choices (stated honestly)
+### 4.1 Leaderboard-informed choices
 All are **global per-device or per-layout** choices; none is a per-image or per-scene value. They were confirmed or selected after seeing
-public leaderboard scores, which the host allows for global design choices (rulings 739660, 757415). No value is fitted automatically to
+public leaderboard scores. No value is fitted automatically to
 leaderboard scores.
 - **K1 / R_G1 anisotropy** (Siemens 1.12, Lumify 0.84, T1200 0.907). Values from physics; adopting the stretch was confirmed on the board (0.288 vs 0.306).
 - **PB bundle** (PEXT T1088 top-up, PPOOL T1200 scene mean). Label-free rules, adopted after a pre-registered leaderboard band.
@@ -112,8 +113,8 @@ Libraries: PyTorch (BSD-3-Clause), segmentation-models-pytorch 0.5.0 (MIT), timm
 Pillow (HPND). Public notebooks named in section 3 are credited for the Siemens GM/RF size gate; the Siemens nominal picture width
 (57.5 mm) was cross-checked against a public notebook (AmbrosM). Our code is released under GPL-3.0-only.
 
-## 5b. The partner half on new images: retrained networks (not part of the submitted file)
-The submitted file reads the partner's published tables for the 309 test images; their networks are not public. For other images we run their
+## 5b. The public-solution half on new images: retrained networks (not part of the submitted file)
+The submitted file reads the public solution's published tables for the 309 test images; their networks are not public. For other images we run their
 published pipeline with networks we retrained from their published training scripts (`kaggle/fascicle_unetpp_384`, `kaggle/apo_v2`, `kaggle/fasc_orient_v1`).
 - Recipe: fascicle U-Net++ (resnet34, 384) checkpoints trained on rented RTX 3090 GPUs (24 in the final pool); aponeurosis (apo) and orientation networks trained on
   Kaggle T4 GPUs from several seeds. Training is not bit-deterministic; retrains differ from their weights by about 0.08 su, which retraining cannot close (`verify/RESULTS.md`).
@@ -123,7 +124,7 @@ published pipeline with networks we retrained from their published training scri
   (submitted file 0.23036); the pick we ship was not scored. Checks of the chain on new images: `verify/RESULTS.md`.
 
 ## 6. How to reproduce
-Python 3.13, `pip install -r requirements.txt` (torch 2.11 CPU is enough; `ENVIRONMENT.md`). Full commands: `README.md`.
+Python 3.13, `pip install -r requirements.txt` (torch 2.11 CPU is enough; `ENVIRONMENT.md`). Full commands: `README.md` and section 6b.
 ```
 # A. exact submitted files from the shipped member cache (seconds; byte-exact on Windows and Linux)
 python code/final/build_final.py --images <test_set_v2> --out PB_CLEAN.csv --cache member_cache                      # sha 7d36ee86
@@ -136,6 +137,26 @@ python code/final/build_final.py --images <folder> --out out.csv --weights <dir 
 Training the painter: `painter_training/TRACE.md` (run_remote.sh on a GPU box; round-1 apo, round-2 fasc).
 Calibrators and frozen params: `code/final/offline/freeze_params.py`, `freeze_params_s3.py` (provenance; they cannot be re-run from this
 package because their intermediate inputs were not kept, `KNOWN_LIMITS.md` section 6).
+
+### 6b. Other ways to run (moved from the README)
+**Our half alone from raw pixels** (CPU, about 25-30 s per image; any folder):
+```
+python code/final/build_final.py --images <FOLDER> --out out/ours.csv --weights weights/painter --work out/work [--t1088-pa-undo] [--frozen-anchors --ocr-template-images <TEST>]
+```
+For test images this gives the CPU class of file (0.0055 su from the submitted half; `KNOWN_LIMITS.md` section 3), not the exact bytes. Use `--frozen-anchors` for small batches.
+Without `--weights` the code reads `member_cache/` (the submitted run's per-image results, keyed by file content): that is the exact reproduction of `run_all.sh`.
+A folder of only new images and no chain: the `blend_public.py` command of the README without `--chain-config` returns our half alone for every row. The README command needs a GPU for the orientation stage, or `UMUD_ORIENT_CPU=1`; an image from a scanner layout outside the six of the test set gets our row alone (`not_rebuilt`); expect results at the rebuild level, not at the submitted level (`KNOWN_LIMITS.md` section 2).
+
+**Training from scratch** (rented GPU, Docker image `pytorch/pytorch:2.11.0-cuda12.8-cudnn9-runtime`, Kaggle token for the competition download):
+```
+cd painter_training/round1_apo  && OUT_DIR=/workspace/out1 MAX_MINUTES=113 bash run_remote.sh
+cd painter_training/round2_fasc && OUT_DIR=/workspace/out2 MAX_MINUTES=188 MODE=round2 bash run_remote.sh
+```
+Then run the command above with `UMUD_ALLOW_NEW_WEIGHTS=1`. Training is not bit-deterministic: new weights differ from ours (`painter_training/TRACE.md`). The public-solution networks were retrained from the public solution's own published scripts; the recipe and numbers are in `verify/RESULTS.md`.
+
+**Local verification:** `sha256sum -c SHA256SUMS.txt`, then `bash run_all.sh <TEST> <PUB>`. Every number in `verify/RESULTS.md` names the Kaggle run that produced it (private kernels built from this code).
+
+**Method in brief.** Two U-Nets paint aponeurosis and fascicle maps. A geometric measurer reads PA, FL, MT in true millimetres (scale from the on-screen ruler, section 7c). Ten measurer variants are calibrated, gated and averaged by a fixed chain, then a few per-device rules apply. No model is trained on PA, FL or MT labels. The final file is blended 50/50 with the public solution's `final_A`.
 
 ### 6.1 Reproducibility note
 - The submitted files were made from maps painted on a **GPU with float16 autocast**. Command B paints on **CPU in float32**. The maps
@@ -189,7 +210,7 @@ For new test-like images in small batches we recommend `--frozen-anchors`; for a
   scanner's depth setting) and measures a few images of it; nothing else changes. New images of the six known devices need nothing; depth and zoom changes are read from the ticks per image.
 
 ## 8. Known limits
-See [KNOWN_LIMITS.md](KNOWN_LIMITS.md). It covers the partner half and its rebuild for new images, the CPU and GPU maps, the folder statistics,
+See [KNOWN_LIMITS.md](KNOWN_LIMITS.md). It covers the public-solution half and its rebuild for new images, the CPU and GPU maps, the folder statistics,
 the hand labels of test images, the leaderboard-informed choices, and layouts that are not in the ruler table.
 Training code: the three painters are covered by `painter_training/`; the offline freeze scripts cannot be re-run, but the refit kernels reproduce the frozen parameters nearly exactly (`verify/RESULTS.md`).
 
@@ -197,12 +218,12 @@ Training code: the three painters are covered by `painter_training/`; the offlin
 - **File:** `reference_outputs/BLEND50_clean.csv`, sha 802a698b, public 0.19632, private 0.23036.
 - **Formula:** `0.5 x ours + 0.5 x public`, rounded to 4 decimals, rows matched by image_id.
   - ours: `build_final.py --t1088-pa-undo` (sha 95beabc6, public 0.21202);
-  - public: `final_A` (sha 4178ed22, their public 0.23041) of the public GPL-3.0 solution by Gaddam ShivaTeja and team (notebook `shivateja005/umud-geometry-first-solution-lb-0-215`, dataset `shivateja005/umud-solution-code-and-measurements`).
+  - public: `final_A` (sha 4178ed22, their public 0.23041) of the public GPL-3.0 solution by Gaddam Shivateja (notebook `shivateja005/umud-geometry-first-solution-lb-0-215`, dataset `shivateja005/umud-solution-code-and-measurements`).
 - **Weight:** 0.5, fixed in advance as plain equal weights; no leaderboard value chose it. Our leaderboard score was used once, to confirm the file (prediction 0.199 +- 0.008, written down before the submission).
 - **Home check of the weight** (their code run on the public OSF benchmark, no leaderboard): the 50/50 blend beats ours on expert35, 0.1241 against 0.1447 (difference -0.021, interval [-0.035, -0.005]), and in direction on NeuAge half A (0.3087 against 0.3115). Per-target weights 0.25 or 0.75 did not win on both sets (the two sets disagree on FL), so under the rule written beforehand we kept 0.5.
 - **One leaderboard-chosen value inside `final_A`** (an earlier text of ours said there was none; that was wrong): J4, the Telemed MT constant -0.5 mm, a hand-picked point of the pre-declared grid {0, -0.25, -0.5, -0.8} chosen after one leaderboard score, "no offline justification" in their words (their `configs/final_A.yaml`). Their file without it is Final B (`configs/final_B.yaml`); in our blend it is -0.25 mm on the MT of the 140 Telemed images. Their other leaderboard-guided choices are binary method choices (`KNOWN_LIMITS.md` section 5).
 - **Not used:** their five leaderboard-tuned group constants (`final_A_lb.csv`, `A_plus_v2.csv`: Telemed PA/MT, T1088 PA, Siemens PA, Lumify PA); no other public notebook.
 - **Their history is theirs to declare:** their step choices were developed with their own leaderboard history (their notebook, section 7), their rater offsets and heads on the public OSF benchmarks (their sections 5 and 6). We take `final_A` as published.
 - **Reproduce:** `code/final/blend_public.py --images <test folder> --ours <our csv> --public-repo <their dataset> --w 0.5 --out <csv>`. Their build stage runs in a child process exactly as in their notebook (cell 7). Renamed or shuffled files are mapped to the test names by sha256 (`code/final/params/public_test_index.csv`: 309 rows, no label value). A Kaggle CPU notebook gave 802a698b byte for byte; their `final_A` built there has sha 4178ed22 (`verify/RESULTS.md`).
-- **New images:** the partner's networks are not public. `blend_public.py` runs their published pipeline with networks we retrained (section 5b, `KNOWN_LIMITS.md` section 2).
-- **Credit and licence:** code and measurement tables by Gaddam ShivaTeja and team, GPL-3.0-only (their `LICENSE`, `THIRD_PARTY_NOTICES.md`, `LICENSES/Apache-2.0.txt`); they credit AmbrosM's public notebook for their scale reader. Our repository is GPL-3.0-only too, so the combined work stays GPL-3.0-only. Thanks to the host, Paul Ritsche, and the organisers.
+- **New images:** the public solution's networks are not public. `blend_public.py` runs their published pipeline with networks we retrained (section 5b, `KNOWN_LIMITS.md` section 2).
+- **Credit and licence:** code and measurement tables by Gaddam Shivateja, GPL-3.0-only (their `LICENSE`, `THIRD_PARTY_NOTICES.md`, `LICENSES/Apache-2.0.txt`); they credit AmbrosM's public notebook for their scale reader. Our repository is GPL-3.0-only too, so the combined work stays GPL-3.0-only. Thanks to the host, Paul Ritsche, and the organisers.

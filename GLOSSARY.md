@@ -38,16 +38,16 @@ Every short name used in this repository, defined once.
 | PB_CLEAN | Our half before the T1088 PA undo (sha 7d36ee86). "PB_CLEAN_T1088undo" adds `--t1088-pa-undo` (sha 95beabc6); that is our half of the final blend. |
 | `--frozen-anchors` | Take the folder statistics from `params/anchors.json` instead of from the input folder. |
 
-## The blend and the partner half
+## The blend and the public-solution half
 | Term | Meaning |
 |---|---|
-| partner | The authors of the public GPL-3.0 solution used for the second half of the blend: Gaddam ShivaTeja and team. They are not members of our team. |
-| `final_A` | The partner's published clean prediction file (sha 4178ed22). "Final B" is the same file without their constant J4. |
-| J4 | The partner's one leaderboard-chosen constant inside `final_A`: Telemed MT -0.5 mm. |
+| public solution | The public GPL-3.0 solution used for the second half of the blend (Kaggle user shivateja005, dataset `shivateja005/umud-solution-code-and-measurements`; credited as Gaddam Shivateja). Its authors are not members of our team. The folder `partner_rebuild/`, the flags `--partner-source` and `--partner-rows`, file and log names, older code comments, help texts and config notes say "partner" for historical reasons; they all mean the public solution, not a member of our team. |
+| `final_A` | The public solution's published clean prediction file (sha 4178ed22). "Final B" is the same file without their constant J4. |
+| J4 | The public solution's one leaderboard-chosen constant inside `final_A`: Telemed MT -0.5 mm. |
 | blend | The final file: 0.5 x our half + 0.5 x `final_A`, rounded to 4 decimals (sha 802a698b). |
-| exact mode (H1) | The default of `blend_public.py` (`--partner-source auto`): test images are found by file content and take the partner's published tables. "H1" is the name used in some script and log names. |
-| rebuild, chain, retrain | The partner's pipeline run with networks that we retrained from their published training scripts. Used for new images, or for all images with `--partner-source rebuilt`. |
+| exact mode (H1) | The default of `blend_public.py` (`--partner-source auto`): test images are found by file content and take the public solution's published tables. "H1" is the name used in some script and log names. |
+| rebuild, chain, retrain | The public solution's pipeline run with networks that we retrained from their published training scripts. Used for new images, or for all images with `--partner-source rebuilt`. |
 | k = 2, k = 5 | Number of fascicle checkpoints averaged. The shipped retrain is k = 5, plus 2 averaged aponeurosis and 3 averaged orientation retrains. A late leaderboard score exists only for the earlier k = 2 retrain. |
-| pubEM | The rebuilt chain fits the partner's error model on the partner's published benchmark tables, as their own `final_A` does. |
+| pubEM | The rebuilt chain fits the public solution's error model on the public solution's published benchmark tables, as their own `final_A` does. |
 | reference cache | `partner_rebuild/kernel/generated/umud-chain-code-v1/refcache/`: fixed context of the 309 test images for the rebuilt chain. It never gives an output row for a test image. |
-| `not_rebuilt` | A row for which the partner half is missing, so the row is our half alone (`--new-image-fallback`). |
+| `not_rebuilt` | A row for which the public-solution half is missing, so the row is our half alone (`--new-image-fallback`). |
