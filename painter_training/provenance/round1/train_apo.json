@@ -1,0 +1,20 @@
+{
+ "best_epoch": 37,
+ "best_val_dice": 0.8314705491065979,
+ "dilate": 0,
+ "encoder": "tu-convnext_small",
+ "epochs_done": 40,
+ "epochs_planned": 40,
+ "epochs_requested": 40,
+ "goal_dice": 0.9,
+ "goal_met": false,
+ "n_train": 874,
+ "n_val": 154,
+ "size": 768,
+ "skipped_nonfinite": 0,
+ "steps": 4400,
+ "steps_per_s": 3.434,
+ "stopped_by_budget": false,
+ "task": "apo",
+ "train_s": 1281.2
+}

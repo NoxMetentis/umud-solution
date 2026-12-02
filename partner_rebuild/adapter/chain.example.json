@@ -1,0 +1,109 @@
+{
+  "_comment": "Configurable parts of the partner chain for the final pick. Nothing here is the name of a competition image. Paths are examples; hashes are sha256 of the checkpoint files and are checked at every run. The pick is changed by editing these lists (and the refcache) only.",
+  "partner_repo": "PATH/TO/umud-solution-code-and-measurements",
+  "partner_pins": "PATH/TO/submission_package/code/final/params/partner_pins.json",
+  "refcache": "PATH/TO/submission_package/partner_rebuild/kernel/generated/umud-chain-code-v1/refcache",
+  "ref_images_dir": "PATH/TO/test_set_v2",
+  "comp_root": "PATH/TO/competition data (the apo network is re-estimated on its training images)",
+  "context": "reference",
+  "rater_style_mode": "frozen",
+  "fasc_checkpoints": [
+    {
+      "role": "fasc_unetpp_384_member",
+      "member": 1042,
+      "file": "weights/fasc_unetpp_r34_384_member1042.pt",
+      "sha256": "902db14bccd21057e9cfe57feb510b47df4a495c43ebef5fc539e3c540b2206c"
+    },
+    {
+      "role": "fasc_unetpp_384_member",
+      "member": 50,
+      "file": "weights/fasc_unetpp_r34_384_member50.pt",
+      "sha256": "50a6456e749a3639fa90add547d37dd42d99422c7ce7472a96e110f4f6e974f0"
+    },
+    {
+      "role": "fasc_unetpp_384_member",
+      "member": 54,
+      "file": "weights/fasc_unetpp_r34_384_member54.pt",
+      "sha256": "9ff2421d1ae6a6f2ec6baa4a7fd1b56c5cf00f973ab38deab326d70c778833fc"
+    },
+    {
+      "role": "fasc_unetpp_384_member",
+      "member": 60,
+      "file": "weights/fasc_unetpp_r34_384_member60.pt",
+      "sha256": "afd9195c999e7f6a048886d6df33a9e2b52616644c84964f57bc220a72b3592a"
+    },
+    {
+      "role": "fasc_unetpp_384_member",
+      "member": 42,
+      "file": "weights/fasc_unetpp_r34_384_member42.pt",
+      "sha256": "e21cc055b3530a3b882959cb38cab686f1b96f2e01f79c3935e53c613554c23c"
+    }
+  ],
+  "apo_members": [
+    {
+      "name": "s0",
+      "ckpt_dir": "weights/apo_v2_s0/ckpt",
+      "folds_csv": "weights/apo_v2_s0/folds.csv",
+      "sha256": {
+        "apo_v2_fold0.pt": "ddeb9de27b0b57ff1b717b38f4daf6de23aec0caca03ab62f0077e24cc2a8afc",
+        "apo_v2_fold1.pt": "935f50a27efe59e088876a62d614a86e1f77f1b024c3933030c26fb5fc6eb848",
+        "apo_v2_fold2.pt": "04efcce6b0848e29bb0b6533e039163e54b929cf29532cd3f9904e7266ca0eb0",
+        "apo_v2_fold3.pt": "f9185cb9f4d715ecbec85e70be71b389802d0a7728f10a05397ed8efc3a457da",
+        "apo_v2_fold4.pt": "7f1d92ad15fd61906487539d1f3e7ece66510632fc80c4a47eefab219f2cf90c"
+      }
+    },
+    {
+      "name": "s1",
+      "ckpt_dir": "weights/apo_v2_s1/ckpt",
+      "folds_csv": "weights/apo_v2_s1/folds.csv",
+      "sha256": {
+        "apo_v2_fold0.pt": "8521df96bcb7fa802407fd692c5af01f9d7982b6eee0096a37b7ebf9ea05bfe7",
+        "apo_v2_fold1.pt": "443ad7990940558fd62e920665bd314edfbe599a0ea3112aedf396d1986249e4",
+        "apo_v2_fold2.pt": "1df4b2106ff177272cc4fc9888e87978bbd22304423ed79e33d18507efc25495",
+        "apo_v2_fold3.pt": "89955fb0ea5611494ea888b568d888af1450375348f47c25fb4e26f4e5ace281",
+        "apo_v2_fold4.pt": "348fdfccb6cc378dfa51708af3698f0e2bc350fcd2a99f24eab35c60b0e5c47e"
+      }
+    }
+  ],
+  "orient_members": [
+    {
+      "name": "s0",
+      "ckpt_dir": "weights/fasc_orient_v1_s0/checkpoints",
+      "sha256": {
+        "fold0.pt": "8fcae14ce3942ef3f38b48e47d87c91bda6f1eecab6d0e50125c0bb15a3f887c",
+        "fold1.pt": "d0b603171b8fc03b15b5b5f3b9752e8a8f76a6670223ddad50ac2725c920e78f",
+        "fold2.pt": "5ad8b91366f542e6983cf3799912405de82fbf244e9b0d89f81b14117be5adb0",
+        "fold3.pt": "7d30b4f04e1f5ce1475cd24220b612eb1338324ec3c1634221854224a32643c8",
+        "fold4.pt": "d68e91763c1f28df5764331ae16a85a5008deae79ecc8196a79e24df0095f709"
+      }
+    },
+    {
+      "name": "s1",
+      "ckpt_dir": "weights/fasc_orient_v1_s1/checkpoints",
+      "sha256": {
+        "fold0.pt": "934eb417bac32f94e027ae58b66df072abc4d6846405a4f2f416a6993037ec8a",
+        "fold1.pt": "47190bb58b1f1bf4f9aaee3ad51c064bdfd369e61c5e160f48e272f160eb4868",
+        "fold2.pt": "8cdb77ea2111a08cc6a1b26485d209c172d57e5b5176cb310ddab40497eb1aae",
+        "fold3.pt": "dd73a26e6f56a84eb52857dc2e1794139f1f6f1b4562d5f333fb6978d5e966df",
+        "fold4.pt": "8eaa33f2ae432b60e402fa4f82412a1756c674d3033087956054b35571d58527"
+      }
+    },
+    {
+      "name": "s2",
+      "ckpt_dir": "weights/fasc_orient_v1_s2/checkpoints",
+      "sha256": {
+        "fold0.pt": "312cb9cf509adce037ad9a14e33eae9843a9cf6c20bc5366131f9a8c2aeb7929",
+        "fold1.pt": "32ad796c1d04cf3e9cecc3dad498630f0040567627eb70df6e4ddd9e566b710f",
+        "fold2.pt": "267777fc8e6ef0fada6cc992128a42db5a02f431422e09bc803fa15c1d846811",
+        "fold3.pt": "d98dcdc4d7aecabd7bbb750ada8135b422f4cc4db8041a53e372dab922127f30",
+        "fold4.pt": "16e722114985eb1955625d6d52cd605b65e7459395f96d8a15db8b878418e528"
+      }
+    }
+  ],
+  "_notes": [
+    "fasc_checkpoints: any list of length k >= 1 (k = 1 skips the average); the maps of the k members are averaged with the audited rule (float32 sequential sum / k, np.rint, uint8).",
+    "apo_members / orient_members: one entry per retrain; their maps are averaged by the same rule (probability maps: plain mean; orientation cos2 / sin2: mean of the uint8 codes = vector mean up to one LSB). One entry = no average.",
+    "rater_style_mode: frozen = the partner's published constants applied as they are. The error model is fitted on the partner's published benchmark tables (read from partner_repo, pinned); nothing about the benchmarks is measured.",
+    "The refcache folder (MANIFEST.json lists every file; run_chain.py refuses a changed file) holds the fixed reference context of the 309 test images; it never gives an output row for a test image."
+  ]
+}

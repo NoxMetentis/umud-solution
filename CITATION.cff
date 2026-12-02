@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "UMUD Challenge: solution of team NoxMetenis"
+abstract: >-
+  Measurement of pennation angle, fascicle length and muscle thickness in B-mode ultrasound images of skeletal muscle:
+  two U-Net painters (aponeurosis, fascicle), a geometric measurer in true millimetres, a fixed calibration chain,
+  and a fixed 50/50 blend with a public GPL-3.0 solution. Private leaderboard rank 2 in the Kaggle UMUD Challenge.
+authors:
+  - name: "NoxMetenis"
+version: "1.0.0"
+date-released: "2026-12-01"
+repository-code: "https://github.com/NoxMetentis/umud-solution"
+url: "https://github.com/NoxMetentis/umud-solution"
+license: GPL-3.0-only
+keywords:
+  - ultrasound
+  - muscle architecture
+  - pennation angle
+  - fascicle length
+  - muscle thickness
+  - segmentation
+  - kaggle
+references:
+  - type: generic
+    title: "UMUD Challenge: Muscle Architecture in Ultrasound Data"
+    authors:
+      - name: "UMUD Challenge organisers"
+    url: "https://www.kaggle.com/competitions/umud-challenge-muscle-architecture-in-ultrasound-data"
+  - type: software
+    title: "UMUD solution code and measurements (public partner solution, final_A)"
+    authors:
+      - name: "Gaddam ShivaTeja and team"
+    license: GPL-3.0-only
+    url: "https://www.kaggle.com/datasets/shivateja005/umud-solution-code-and-measurements"

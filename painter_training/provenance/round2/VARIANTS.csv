@@ -1,0 +1,4 @@
+variant,encoder,size,stem_skip,budget_min,train_status,infer_status
+v1,tu-convnext_small,768,,40.00,OK,OK
+v2,tu-convnext_small,1024,1,70.00,OK,OK
+v3,tu-efficientnetv2_rw_s,1024,1,70.00,OK,OK

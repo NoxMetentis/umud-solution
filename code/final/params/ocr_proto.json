@@ -1,0 +1,256 @@
+{
+ "templates": [
+  {
+   "layout": "siemens_1200x800_tif_rticks",
+   "name": "RF",
+   "source_test_name": "IMG_00197.tif",
+   "image_sha256": "7236f95165a5c436fa554e89189d1d5104922bb19d41d4221070acf1422b647b",
+   "file_bytes": 589758,
+   "roi": [
+    251,
+    88,
+    950,
+    696
+   ],
+   "token": "last",
+   "box_y0y1x0x1": [
+    548,
+    561,
+    73,
+    97
+   ],
+   "shape": [
+    13,
+    24
+   ],
+   "template_sha256": "ea933c2fdcafea0ddbd36338887bd1fd1fa492b8ebf6cb62ca9116fb9efef8aa"
+  },
+  {
+   "layout": "siemens_1200x800_tif_rticks",
+   "name": "VL",
+   "source_test_name": "IMG_00205.tif",
+   "image_sha256": "ec025f6ec9e2c5184173949e1f65dbd6a1adbfa0a024ca351b871ec85b672119",
+   "file_bytes": 610196,
+   "roi": [
+    212,
+    88,
+    988,
+    696
+   ],
+   "token": "last",
+   "box_y0y1x0x1": [
+    548,
+    561,
+    72,
+    97
+   ],
+   "shape": [
+    13,
+    25
+   ],
+   "template_sha256": "3633a909c227ad913125c8fdf59e34c24c48c709ff13298c18d31e4337b08564"
+  },
+  {
+   "layout": "siemens_1200x800_tif_rticks",
+   "name": "GM",
+   "source_test_name": "IMG_00207.tif",
+   "image_sha256": "7dad34c85212c4233ba43872b12898ec9666942cebf62f7a5988a0ebbcfa1754",
+   "file_bytes": 639698,
+   "roi": [
+    164,
+    88,
+    1036,
+    696
+   ],
+   "token": "last",
+   "box_y0y1x0x1": [
+    548,
+    561,
+    73,
+    104
+   ],
+   "shape": [
+    13,
+    31
+   ],
+   "template_sha256": "3a2f4d2e6425337d1ae18c66dc13be248229a7b8694368aaf35aded9e4f4c8a6"
+  },
+  {
+   "layout": "siemens_1200x800_tif_rticks",
+   "name": "gm",
+   "source_test_name": "IMG_00200.tif",
+   "image_sha256": "9fdb7e0f8b177d293411714d1f2eb147fe26e1d51535ac454564fe154980c712",
+   "file_bytes": 538006,
+   "roi": [
+    144,
+    88,
+    1057,
+    566
+   ],
+   "token": "last",
+   "box_y0y1x0x1": [
+    551,
+    565,
+    73,
+    101
+   ],
+   "shape": [
+    14,
+    28
+   ],
+   "template_sha256": "be7c848738ac71245070bb61adbb5b85e2906fe5582be99ea1d38b5daec17232"
+  },
+  {
+   "layout": "lumify_1200x800_png_lticks",
+   "name": "gm",
+   "source_test_name": "IMG_00254.png",
+   "image_sha256": "d684c7e04ecad7d0812d4ac9f16af6a98cdf567553550b189282e4af8398a147",
+   "file_bytes": 385989,
+   "roi": [
+    347,
+    119,
+    845,
+    721
+   ],
+   "token": "first",
+   "box_y0y1x0x1": [
+    697,
+    716,
+    352,
+    380
+   ],
+   "shape": [
+    19,
+    28
+   ],
+   "template_sha256": "1e67f962445c6a75f8e456d63938a2f2b1abcda08934e0130ab53d1116e147cb"
+  },
+  {
+   "layout": "lumify_1200x800_png_lticks",
+   "name": "vl",
+   "source_test_name": "IMG_00255.png",
+   "image_sha256": "c6c8f091576c7205a7e1f4d69a9971c714782a615b40eb4c8bed5dbc0c487463",
+   "file_bytes": 372096,
+   "roi": [
+    347,
+    119,
+    845,
+    721
+   ],
+   "token": "first",
+   "box_y0y1x0x1": [
+    692,
+    710,
+    352,
+    365
+   ],
+   "shape": [
+    18,
+    13
+   ],
+   "template_sha256": "2c02afd3a7b54e283e74e20ac50d508cbad418ea54cc8caaefc0f5ba4af8cffb"
+  },
+  {
+   "layout": "lumify_1200x800_png_lticks",
+   "name": "rf",
+   "source_test_name": "IMG_00256.png",
+   "image_sha256": "0e7860367259cc9a3e6a9e8fb2486e719aed39d743c54994a205d5591d9de269",
+   "file_bytes": 359601,
+   "roi": [
+    348,
+    119,
+    845,
+    721
+   ],
+   "token": "first",
+   "box_y0y1x0x1": [
+    692,
+    710,
+    353,
+    366
+   ],
+   "shape": [
+    18,
+    13
+   ],
+   "template_sha256": "2323f16e5662d6b8f4cdcc588f4214917165108aff788aef7685eb5c365bb9f3"
+  },
+  {
+   "layout": "lumify_1200x800_png_lticks",
+   "name": "VL",
+   "source_test_name": "IMG_00289.png",
+   "image_sha256": "29cc5e824f80f1edc47b234ca9da91ead4e826231d070bccf41d799d07bc3f7c",
+   "file_bytes": 343781,
+   "roi": [
+    379,
+    119,
+    814,
+    721
+   ],
+   "token": "first",
+   "box_y0y1x0x1": [
+    704,
+    721,
+    383,
+    407
+   ],
+   "shape": [
+    17,
+    24
+   ],
+   "template_sha256": "8a9fa0a946c024ab24caedc33232a2c6211e16889f0029f3904ab9090967f2b4"
+  },
+  {
+   "layout": "lumify_1200x800_png_lticks",
+   "name": "GM",
+   "source_test_name": "IMG_00265.png",
+   "image_sha256": "f8ec145600600adf81c0c92f1cfa825288ce77b59a2202a51c5074788fd5808c",
+   "file_bytes": 397849,
+   "roi": [
+    348,
+    119,
+    845,
+    721
+   ],
+   "token": "last",
+   "box_y0y1x0x1": [
+    702,
+    720,
+    418,
+    447
+   ],
+   "shape": [
+    18,
+    29
+   ],
+   "template_sha256": "f9b58efc84d8c03ad6c6e73795d4b1c1b835a969e2de42be634c406b4549c191"
+  },
+  {
+   "layout": "lumify_1200x800_png_lticks",
+   "name": "RF",
+   "source_test_name": "IMG_00291.png",
+   "image_sha256": "145c65efdc30af1bf4b28486933bd06933ac8f485fbcdc09d49ebf0ce89782c4",
+   "file_bytes": 357937,
+   "roi": [
+    378,
+    119,
+    814,
+    721
+   ],
+   "token": "last",
+   "box_y0y1x0x1": [
+    704,
+    721,
+    449,
+    465
+   ],
+   "shape": [
+    17,
+    16
+   ],
+   "template_sha256": "bd179362dbdcae878a7860ca09da73ad8efdb47c4dd84f16128ee22f0c4b0006"
+  }
+ ],
+ "rule": "line = the line with >= 2 tokens and the largest total token width (ties: first); token = first / last of that line",
+ "source": "runs/audit68/ocr68.py PROTO (10 word crops; the word of each exemplar was read by eye once). Pixels are not shipped: tags.py cuts them at run time from the competition test images, found by sha256."
+}

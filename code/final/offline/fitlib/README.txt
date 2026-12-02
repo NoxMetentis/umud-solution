@@ -1,0 +1,5 @@
+fitlib/ (offline refits only, not on the prediction path)
+  calibrate.py   verbatim copy of the working repo's code/measure/calibrate.py (the calibrator fitter used for every member calibrator)
+  umud_metric.py verbatim copy of code/scorer/umud_metric.py (calibrate.py imports TOL from it)
+  answer_keys.py stub (calibrate.py imports it; the refits never call it)
+  neuage_extract.py byte copy of code/neuage/extract.py (only read_scale and field_rect are used: px/mm and picture field of a clean NeuAge image)

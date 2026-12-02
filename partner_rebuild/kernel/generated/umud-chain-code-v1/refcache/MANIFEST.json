@@ -1,0 +1,95 @@
+{
+ "pick": "k5ao",
+ "origin": "fasc k5 {1042,50,54,60,42} + apo avg(s0,s1) + orient avg(s0,s1,s2), frozen offsets, error model fitted on the partner's published benchmark tables",
+ "mode": "frozen",
+ "error_model": "published benchmark tables of the partner dataset (pubEM)",
+ "fasc_members": [
+  {
+   "member": 1042,
+   "sha256": "902db14bccd21057e9cfe57feb510b47df4a495c43ebef5fc539e3c540b2206c"
+  },
+  {
+   "member": 50,
+   "sha256": "50a6456e749a3639fa90add547d37dd42d99422c7ce7472a96e110f4f6e974f0"
+  },
+  {
+   "member": 54,
+   "sha256": "9ff2421d1ae6a6f2ec6baa4a7fd1b56c5cf00f973ab38deab326d70c778833fc"
+  },
+  {
+   "member": 60,
+   "sha256": "afd9195c999e7f6a048886d6df33a9e2b52616644c84964f57bc220a72b3592a"
+  },
+  {
+   "member": 42,
+   "sha256": "e21cc055b3530a3b882959cb38cab686f1b96f2e01f79c3935e53c613554c23c"
+  }
+ ],
+ "apo_members": [
+  {
+   "name": "s0",
+   "kernel": "umud-partner-apo-v2",
+   "sha256": {
+    "apo_v2_fold0.pt": "ddeb9de27b0b57ff1b717b38f4daf6de23aec0caca03ab62f0077e24cc2a8afc",
+    "apo_v2_fold1.pt": "935f50a27efe59e088876a62d614a86e1f77f1b024c3933030c26fb5fc6eb848",
+    "apo_v2_fold2.pt": "04efcce6b0848e29bb0b6533e039163e54b929cf29532cd3f9904e7266ca0eb0",
+    "apo_v2_fold3.pt": "f9185cb9f4d715ecbec85e70be71b389802d0a7728f10a05397ed8efc3a457da",
+    "apo_v2_fold4.pt": "7f1d92ad15fd61906487539d1f3e7ece66510632fc80c4a47eefab219f2cf90c"
+   }
+  },
+  {
+   "name": "s1",
+   "kernel": "umud-partner-apo-v2-s1",
+   "sha256": {
+    "apo_v2_fold0.pt": "8521df96bcb7fa802407fd692c5af01f9d7982b6eee0096a37b7ebf9ea05bfe7",
+    "apo_v2_fold1.pt": "443ad7990940558fd62e920665bd314edfbe599a0ea3112aedf396d1986249e4",
+    "apo_v2_fold2.pt": "1df4b2106ff177272cc4fc9888e87978bbd22304423ed79e33d18507efc25495",
+    "apo_v2_fold3.pt": "89955fb0ea5611494ea888b568d888af1450375348f47c25fb4e26f4e5ace281",
+    "apo_v2_fold4.pt": "348fdfccb6cc378dfa51708af3698f0e2bc350fcd2a99f24eab35c60b0e5c47e"
+   }
+  }
+ ],
+ "orient_members": [
+  {
+   "name": "s0",
+   "kernel": "umud-partner-fasc-orient-v1",
+   "sha256": {
+    "fold0.pt": "8fcae14ce3942ef3f38b48e47d87c91bda6f1eecab6d0e50125c0bb15a3f887c",
+    "fold1.pt": "d0b603171b8fc03b15b5b5f3b9752e8a8f76a6670223ddad50ac2725c920e78f",
+    "fold2.pt": "5ad8b91366f542e6983cf3799912405de82fbf244e9b0d89f81b14117be5adb0",
+    "fold3.pt": "7d30b4f04e1f5ce1475cd24220b612eb1338324ec3c1634221854224a32643c8",
+    "fold4.pt": "d68e91763c1f28df5764331ae16a85a5008deae79ecc8196a79e24df0095f709"
+   }
+  },
+  {
+   "name": "s1",
+   "kernel": "umud-partner-fasc-orient-v1-s1",
+   "sha256": {
+    "fold0.pt": "934eb417bac32f94e027ae58b66df072abc4d6846405a4f2f416a6993037ec8a",
+    "fold1.pt": "47190bb58b1f1bf4f9aaee3ad51c064bdfd369e61c5e160f48e272f160eb4868",
+    "fold2.pt": "8cdb77ea2111a08cc6a1b26485d209c172d57e5b5176cb310ddab40497eb1aae",
+    "fold3.pt": "dd73a26e6f56a84eb52857dc2e1794139f1f6f1b4562d5f333fb6978d5e966df",
+    "fold4.pt": "8eaa33f2ae432b60e402fa4f82412a1756c674d3033087956054b35571d58527"
+   }
+  },
+  {
+   "name": "s2",
+   "kernel": "umud-partner-fasc-orient-v1-s2",
+   "sha256": {
+    "fold0.pt": "312cb9cf509adce037ad9a14e33eae9843a9cf6c20bc5366131f9a8c2aeb7929",
+    "fold1.pt": "32ad796c1d04cf3e9cecc3dad498630f0040567627eb70df6e4ddd9e566b710f",
+    "fold2.pt": "267777fc8e6ef0fada6cc992128a42db5a02f431422e09bc803fa15c1d846811",
+    "fold3.pt": "d98dcdc4d7aecabd7bbb750ada8135b422f4cc4db8041a53e372dab922127f30",
+    "fold4.pt": "16e722114985eb1955625d6d52cd605b65e7459395f96d8a15db8b878418e528"
+   }
+  }
+ ],
+ "files": {
+  "muscle_ref.csv": "cceb6f5d6d0a300d9f51532372a0a83bbf738bfa7a5cdf2e5c71ae9c7993f2f9",
+  "ref_names.csv": "cc84bda5d6a5bbd58aa9fa9c13e6f3ac4da3070011b125331f2b140bf342cf7b",
+  "reference_frozen.csv": "c6d591e9a9e7356b98c087aa3f667d9adc84b80e81448bb0e93d995ff1f2dcb8",
+  "test__v2.csv": "a8c8eda68d408cc86fc9e7402a96c74ec987f66671e1ef8683c296e99292ff6b",
+  "v4extra/test__v2.csv": "bd4db854d6792d6db7ed97ec842bf7679820edbe9400d3f0741800fb97484988",
+  "reference_frozen_ocronly.csv": "7c8905f7998f2fb4b933f1c5a9a0d2452feabc8323d4c7a20999c86cdb3a2de5"
+ }
+}

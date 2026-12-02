@@ -1,0 +1,8 @@
+{
+ "KSTAR": {
+  "expert35": 0.7470178432337118,
+  "neuageA": 1.0222456702884584
+ },
+ "kstar": 0.8846317567610851,
+ "source": "runs/research34/r34_topup.py (expert35 + NeuAge half A raw FL slope on m = ln(FL_straight / FL_inner))"
+}

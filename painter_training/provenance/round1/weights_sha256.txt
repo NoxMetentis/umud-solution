@@ -1,0 +1,2 @@
+e1c3124622fb3149edfaa7ce32d2e56cc79273fbf1fc4fa4f6a9bf0805191d80  weights/apo_best.pt
+f895ed177db1e57bb5116da8431a2a95407d35f5abbd6d4146dd3048b0ecb8b4  weights/fasc_best.pt

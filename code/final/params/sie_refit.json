@@ -1,0 +1,13 @@
+{
+ "source": "runs/rebuild/ideas/i3_siemens_fit.py",
+ "fitted_on": "answer_keys/user_test.v002.csv Siemens rows (35), PA true geometry; level-neutral (nuisance level not applied)",
+ "layout": "siemens_1200x800_tif_rticks",
+ "pa_ensw": 0.55,
+ "pa_slope": 0.95,
+ "mt_slope": 1.0,
+ "verdicts": {
+  "3a_PA_ensw": "FAIL B1/B2/B3",
+  "3b_PA_slope": "FAIL B1/B2/B3",
+  "3c_MT_slope": "FAIL (B3 not judgeable: no expert MT predictions); B1/B2 fail"
+ }
+}

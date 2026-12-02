@@ -1,0 +1,3 @@
+2867cbfd3bd253be15f7fc2078f30ef0b7a4ef229b56ce0952d99bd5c67a7afc  weights/v1/fasc_best.pt
+cb222572aecd60530d9ef99a3cada0be382c05ffc60d074eba04177ef6656f1e  weights/v2/fasc_best.pt
+6a61b86dc2a3c71cbb7e276105063b7b84fd0743b8920663f890f8de14faa702  weights/v3/fasc_best.pt

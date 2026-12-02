@@ -1,0 +1,2 @@
+# Keep every file byte-exact on all platforms (SHA256SUMS.txt checks bytes)
+* -text
