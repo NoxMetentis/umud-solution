@@ -47,5 +47,5 @@ on their GPUs (`infer.py`, fp16 autocast), then measured (`measure40.py` members
   maps were checked only indirectly (CPU repaint vs stored maps: at most 1-2 grey levels on about 0.3 % of pixels).
 - **Bit-exact retraining is not possible**: GPU training with fp16 autocast and cuDNN is not deterministic, and the epoch plan is fitted to
   the measured speed of the GPU (`MAX_MINUTES`, `V*_MIN`). On another GPU set `V2_EPOCHS=26` and a large `V2_MIN` to follow the same plan.
-- The member measurement step for the GPU maps (`measure40.py` member configs, our working-tree member trees) ran in our working tree; its run folders were
-  lost on 2026-11-24 (see `KNOWN_LIMITS.md` section 6). The member cache it produced is shipped, and Stage B (`--weights`) re-runs the same measurement code.
+- The member measurement step for the GPU maps (`measure40.py` member configs, our working-tree member trees) ran in our working tree; its run folders are
+  not kept (see `KNOWN_LIMITS.md` section 6). The member cache it produced is shipped, and Stage B (`--weights`) re-runs the same measurement code.

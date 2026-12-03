@@ -8,23 +8,23 @@ the input images, the member cache (Stage A) and the files in this folder.
 | File | What | Fitted on | Hand labels inside? |
 |---|---|---|---|
 | `calib/<tree>/<chain>/<member>.json` (40 files: trees T_off, T_F; chains g1, B0; 10 members) | Per-member calibrators (`targets.{pa_deg,fl_mm,mt_mm}.{chosen,model,all_models}`). FL and MT models are the stored tree params of our working tree (`calib_<m>/params_shiftm1.36.json`). The PA model is the run-time refit of `calibrate_member` of our working tree (variant a, is_click indicator; test rows use indicator 0 = expert rater), frozen here; the refit code is `code/final/offline/refit_pa.py`. | PA: expert35 (CC-BY-4.0) + 28 PA clicks on test images (`labels/user_test_paclick.v001.csv`, sha dc748d49, shift -1.36 deg). FL: expert35 + NeuAge. MT: expert35 + NeuAge + MT labels (`labels/user_test.v002.csv`, sha 0b38e804). | **Yes, declared**: hand labels enter only as fitted calibrator coefficients; no label value is copied to any output row. |
-| `g6c.json` | Sigma (2x2) and tau2 of the G6C PA-FL joint correction | 75 half-A expert images (expert35 + NeuAge half A), stored nested tables (our working tree) | No |
-| `pext.json` | k* = 0.8846 of the PEXT straight-aponeurosis FL top-up (mean of expert35 0.7470 and NeuAge-A 1.0222 raw slopes) | expert35 + NeuAge half A (our working tree) | No |
+| `g6c.json` | Sigma (2x2) and tau2 of the G6C PA-FL joint correction | 75 half-A expert images (expert35 + NeuAge half A), stored nested tables (our working tree) | No hand labels of test images. The expert35 pool includes 4 test images (`KNOWN_LIMITS.md` section 5) |
+| `pext.json` | k* = 0.8846 of the PEXT straight-aponeurosis FL top-up (mean of expert35 0.7470 and NeuAge-A 1.0222 raw slopes) | expert35 + NeuAge half A (our working tree) | No hand labels of test images. The expert35 pool includes 4 test images (`KNOWN_LIMITS.md` section 5) |
 | `ocr_proto.json` | where the 10 word templates (VL / RF / GM, two fonts) of the muscle-tag reader are cut: image sha256 + byte size, ROI, token rule, crop box, template sha256 | 10 test images whose on-screen word was read by eye (provenance: our working tree); `tags.py` cuts the templates at run time from the attached test folder (until 2026-11-27 the crops were shipped as `ocr_proto.npz`; same arrays, checked by sha256; `offline/ocr_proto_boxes.py`) | No label value, no pixels shipped; declared as hand-picked templates |
 
-Constants written in `lib_chain.py` (ledger): R_G1 {Siemens 1.12, Lumify 0.84, T1200 0.907}; SUPPORT_MAX 150.5972; Q_THR 0.8583;
+Constants written in `lib_chain.py`: R_G1 {Siemens 1.12, Lumify 0.84, T1200 0.907}; SUPPORT_MAX 150.5972; Q_THR 0.8583;
 PHYS_FL_RATIO 1.0696; F1 shrink b 0.897; Siemens RF / GM PA shift -0.7272 / -0.6823 deg (literal size gate from public notebooks and literature);
 Lumify PA stretch 0.933 / 0.846; T1200 FL read at half-way depth (factor 0.5, chosen with LB information, declared);
-T1200 PA -0.54 deg (slope-excess mechanism at the LB-informed D1 depth, declared). Lineage table: our working tree, not shipped.
+T1200 PA -0.54 deg (slope-excess mechanism at the LB-informed D1 depth, declared).
 T1200 is the Telemed 1200x800 layout: 18 scenes of 5 near-identical frames, 90 of the 309 test images (T1088: 10 scenes, 50 images). The two T1200 constants above are layout constants fitted with public leaderboard probes on these 18 scenes, not per-image values.
 
 Stage B (code/final/members.py, measure40.py):
 - `measure40.py LAYOUT_FALLBACK`: per-layout medians of the 80 hand labels, used only when a measurement is impossible
   (fallback flag fb_*). In the test set this happens on the 5 frames of one T1200 scene in tree T_off (the T_F tree rescues them);
   T_off enters PB_CLEAN only through the G6C delta. **Hand labels, declared.**
-- Painter weights (to ship as a Kaggle dataset, ~525 MB): `apo_best.pt` (sha256 e1c31246..., round-1 apo U-Net, tu-convnext_small, size 768),
+- Painter weights (public weights dataset, `painter/`): `apo_best.pt` (sha256 e1c31246..., round-1 apo U-Net, tu-convnext_small, size 768),
   `v2_fasc_best.pt` (cb222572..., tu-convnext_small + stem skip, 1024), `v3_fasc_best.pt` (6a61b86d..., tu-efficientnetv2_rw_s + stem skip, 1024).
-  Trained on the competition training masks + public ImageNet encoders (lineage step 1).
+  Trained on the competition training masks + public ImageNet encoders.
 
 ## Further leaderboard-informed choices
 All are global per-device or per-layout choices (no per-image or per-clip value), They are declared here because each choice was confirmed or selected after seeing public leaderboard scores.

@@ -32,6 +32,7 @@ Every short name used in this repository, defined once.
 | F1 shrink | A fixed fascicle-length shrink (factor b = 0.897) towards a per-layout centre. |
 | G6C | A joint correction of PA and FL using a 2x2 covariance fitted on 75 expert images. G6CL is its Lumify PA stretch (0.933 / 0.846). |
 | PEXT | T1088 fascicle-length top-up from a straight-aponeurosis rule (slope k* = 0.8846). |
+| `apo_rescue` | A retry inside the measurement code. When the normal search finds fewer than two long aponeurosis bands, it searches once more and joins collinear fragments across gaps up to 0.40 of the region width (normal search: 0.20) before the layout-median fallback is used. Rows where it was used carry the flag `apo_rescue`. It was kept after seeing leaderboard scores (KNOWN_LIMITS.md section 5). |
 | PPOOL | T1200 fascicle length replaced by the mean over its 5-frame scene. |
 | D1, D1_PA | T1200 fascicle-length read at half-way depth (factor 0.5) and the matching T1200 PA shift (-0.54 deg). |
 | K1, R_G1 | Anisotropy (stretch) correction of the picture, per device. |
@@ -48,6 +49,7 @@ Every short name used in this repository, defined once.
 | exact mode (H1) | The default of `blend_public.py` (`--partner-source auto`): test images are found by file content and take the public solution's published tables. "H1" is the name used in some script and log names. |
 | rebuild, chain, retrain | The public solution's pipeline run with networks that we retrained from their published training scripts. Used for new images, or for all images with `--partner-source rebuilt`. |
 | k = 2, k = 5 | Number of fascicle checkpoints averaged. The shipped retrain is k = 5, plus 2 averaged aponeurosis and 3 averaged orientation retrains. A late leaderboard score exists only for the earlier k = 2 retrain. |
-| pubEM | The rebuilt chain fits the public solution's error model on the public solution's published benchmark tables, as their own `final_A` does. |
 | reference cache | `partner_rebuild/kernel/generated/umud-chain-code-v1/refcache/`: fixed context of the 309 test images for the rebuilt chain. It never gives an output row for a test image. |
 | `not_rebuilt` | A row for which the public-solution half is missing, so the row is our half alone (`--new-image-fallback`). |
+
+Code comments name internal work steps ("brief NN", "researchNN"); they are labels of our working log and carry no meaning for running the code.

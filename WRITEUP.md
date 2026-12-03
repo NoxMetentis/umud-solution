@@ -138,7 +138,7 @@ Training the painter: `painter_training/TRACE.md` (run_remote.sh on a GPU box; r
 Calibrators and frozen params: `code/final/offline/freeze_params.py`, `freeze_params_s3.py` (provenance; they cannot be re-run from this
 package because their intermediate inputs were not kept, `KNOWN_LIMITS.md` section 6).
 
-### 6b. Other ways to run (moved from the README)
+### 6b. Other ways to run
 **Our half alone from raw pixels** (CPU, about 25-30 s per image; any folder):
 ```
 python code/final/build_final.py --images <FOLDER> --out out/ours.csv --weights weights/painter --work out/work [--t1088-pa-undo] [--frozen-anchors --ocr-template-images <TEST>]
@@ -154,9 +154,7 @@ cd painter_training/round2_fasc && OUT_DIR=/workspace/out2 MAX_MINUTES=188 MODE=
 ```
 Then run the command above with `UMUD_ALLOW_NEW_WEIGHTS=1`. Training is not bit-deterministic: new weights differ from ours (`painter_training/TRACE.md`). The public-solution networks were retrained from the public solution's own published scripts; the recipe and numbers are in `verify/RESULTS.md`.
 
-**Local verification:** `sha256sum -c SHA256SUMS.txt`, then `bash run_all.sh <TEST> <PUB>`. Every number in `verify/RESULTS.md` names the Kaggle run that produced it (private kernels built from this code).
 
-**Method in brief.** Two U-Nets paint aponeurosis and fascicle maps. A geometric measurer reads PA, FL, MT in true millimetres (scale from the on-screen ruler, section 7c). Ten measurer variants are calibrated, gated and averaged by a fixed chain, then a few per-device rules apply. No model is trained on PA, FL or MT labels. The final file is blended 50/50 with the public solution's `final_A`.
 
 ### 6.1 Reproducibility note
 - The submitted files were made from maps painted on a **GPU with float16 autocast**. Command B paints on **CPU in float32**. The maps
@@ -176,7 +174,7 @@ Then run the command above with `UMUD_ALLOW_NEW_WEIGHTS=1`. Training is not bit-
   against the full-folder file (Siemens PA about -0.5 deg on every row, partial Telemed scenes up to 6 mm FL), with identical member
   values. Only the full 309-image folder reproduces the submitted files.
 
-## 7. Robustness to new and odd inputs
+## 7. New and unusual inputs
 Unreadable files, unknown layouts (other sizes, grey-scale copies, JPEG), images with no scale, and files that share a name stem or bytes
 get a finite row: unmeasurable images are not painted and get the median of this run's rows of the same layout (else of all rows,
 else the declared global fallback). The T1088 PEXT top-up needs at least 5 T1088 scenes (with 2 the slope was noise).
@@ -221,9 +219,9 @@ Training code: the three painters are covered by `painter_training/`; the offlin
   - public: `final_A` (sha 4178ed22, their public 0.23041) of the public GPL-3.0 solution by Gaddam Shivateja (notebook `shivateja005/umud-geometry-first-solution-lb-0-215`, dataset `shivateja005/umud-solution-code-and-measurements`).
 - **Weight:** 0.5, fixed in advance as plain equal weights; no leaderboard value chose it. Our leaderboard score was used once, to confirm the file (prediction 0.199 +- 0.008, written down before the submission).
 - **Home check of the weight** (their code run on the public OSF benchmark, no leaderboard): the 50/50 blend beats ours on expert35, 0.1241 against 0.1447 (difference -0.021, interval [-0.035, -0.005]), and in direction on NeuAge half A (0.3087 against 0.3115). Per-target weights 0.25 or 0.75 did not win on both sets (the two sets disagree on FL), so under the rule written beforehand we kept 0.5.
-- **One leaderboard-chosen value inside `final_A`** (an earlier text of ours said there was none; that was wrong): J4, the Telemed MT constant -0.5 mm, a hand-picked point of the pre-declared grid {0, -0.25, -0.5, -0.8} chosen after one leaderboard score, "no offline justification" in their words (their `configs/final_A.yaml`). Their file without it is Final B (`configs/final_B.yaml`); in our blend it is -0.25 mm on the MT of the 140 Telemed images. Their other leaderboard-guided choices are binary method choices (`KNOWN_LIMITS.md` section 5).
+- **One leaderboard-chosen value inside `final_A`**: J4, the Telemed MT constant -0.5 mm, a hand-picked point of the pre-declared grid {0, -0.25, -0.5, -0.8} chosen after one leaderboard score, "no offline justification" in their words (their `configs/final_A.yaml`). Their file without it is Final B (`configs/final_B.yaml`); in our blend it is -0.25 mm on the MT of the 140 Telemed images. Their other leaderboard-guided choices are binary method choices (`KNOWN_LIMITS.md` section 5).
 - **Not used:** their five leaderboard-tuned group constants (`final_A_lb.csv`, `A_plus_v2.csv`: Telemed PA/MT, T1088 PA, Siemens PA, Lumify PA); no other public notebook.
-- **Their history is theirs to declare:** their step choices were developed with their own leaderboard history (their notebook, section 7), their rater offsets and heads on the public OSF benchmarks (their sections 5 and 6). We take `final_A` as published.
+- Their own development choices are described in their notebook (sections 5-7); we use `final_A` as published.
 - **Reproduce:** `code/final/blend_public.py --images <test folder> --ours <our csv> --public-repo <their dataset> --w 0.5 --out <csv>`. Their build stage runs in a child process exactly as in their notebook (cell 7). Renamed or shuffled files are mapped to the test names by sha256 (`code/final/params/public_test_index.csv`: 309 rows, no label value). A Kaggle CPU notebook gave 802a698b byte for byte; their `final_A` built there has sha 4178ed22 (`verify/RESULTS.md`).
 - **New images:** the public solution's networks are not public. `blend_public.py` runs their published pipeline with networks we retrained (section 5b, `KNOWN_LIMITS.md` section 2).
 - **Credit and licence:** code and measurement tables by Gaddam Shivateja, GPL-3.0-only (their `LICENSE`, `THIRD_PARTY_NOTICES.md`, `LICENSES/Apache-2.0.txt`); they credit AmbrosM's public notebook for their scale reader. Our repository is GPL-3.0-only too, so the combined work stays GPL-3.0-only. Thanks to the host, Paul Ritsche, and the organisers.
