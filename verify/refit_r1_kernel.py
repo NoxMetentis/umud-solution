@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import sys, time
-print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "R1 refit check: v2+v3 average of the original GPU maps -> member cache -> submitted files; anchors; index; fallbacks", flush=True)
-"""Private Kaggle CPU kernel, internet off. Inputs: this package (pinned version), competition data, the public partner dataset, and two
+print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "refit check (part 1): v2+v3 average of the original GPU maps -> member cache -> submitted files; anchors; index; fallbacks", flush=True)
+"""Private Kaggle CPU kernel, internet off. Inputs: this package (pinned version), competition data, the public-solution dataset, and two
 PRIVATE datasets with the original GPU fp16 painter maps of the 309 test images (round-1 apo maps: umud-vast-seg-real-2610150732
 result/maps; round-2 v2 / v3 fascicle maps: umud-vast-seg-real-2610151159 result/maps_v2, maps_v3). The maps never enter the package.
 Checks:
  0. audited full sha256 of the code files used;
  1. offline/average_v23.py: apo copy + rint((v2+v3)/2), every map checked against its job MANIFEST.csv; 309 pairs;
  2. build_final.py --maps <averaged> --t1088-pa-undo (Stage B measure only, no painting): output == 95beabc6 (submitted half);
-    the same new member cache with Stage A default == 7d36ee86; blend with the partner == 802a698b;
+    the same new member cache with Stage A default == 7d36ee86; blend with the public solution == 802a698b;
  3. new member cache vs the shipped member_cache/: every file equal except the timing column `ms` of debug.csv and float last-digit
     noise (<= 1e-9 absolute) in fl_ends_test.csv; reports counts and max differences;
  4. build_final.py --write-anchors on the full folder (shipped cache) == params/anchors.json byte for byte;
@@ -47,15 +47,15 @@ def check(n, ok, d=""):
     pd.DataFrame(rows).to_csv(OUT + "/results.csv", index=False, lineterminator="\n")
 # 0
 AUDITED = {
-    "code/final/build_final.py": "6b6fb6922320e651318e035f3fdc8499c7be123700c1d9191f6641bb10155711",
-    "code/final/members.py": "b5a09fddd3585cd2e958cfd2eb6bf507871b3ddc12d1c9033eed50272693cbf6",
-    "code/final/measure40.py": "f93a7f4350fcb04e901f7a2049d717eba46885c9722d1e307872ce1feb85a7ab",
-    "code/final/lib_chain.py": "b3deec267debc7661d857644f8aa29da3d373c566ae569f05dd2f0b9565035e6",
-    "code/final/ruler.py": "7a615da007ce21f12e5e5f8e55a19293621eb283767ff2e3e11fb00f33f7fc28",
-    "code/final/tags.py": "fd77979c443e6fd572ba96f4f8b7a2d73fa3b8634bfec484a63a9bffd0a21613",
-    "code/final/seg_common.py": "533dc7ac7aac47ccab1f817ab855a61f30ee553a771cb9e6549c497fbc3071d6",
-    "code/final/blend_public.py": "76d57ee3a0fb446d4087a726dc3c9124938354ed0692a3a37006ff1547d02d63",
-    "code/final/offline/average_v23.py": "1564479df0cf4561b92681e2aad20621cfc7cb1e7cd46c20fbdabb1306374ba2",
+    "code/final/build_final.py": "c8de07fdd7c1d4398855771788794b3d74b8a07a7cbc8e778db40f0c2440cf63",
+    "code/final/members.py": "cfa383e5c0e4205377d94e366d3444c755762beeb9509f595518f3776faf79ca",
+    "code/final/measure40.py": "6c0873b4260ced0999e5cb8fd3c31ef295232d2d7a4b0b64ce6fb8c89c6fc685",
+    "code/final/lib_chain.py": "b054552a4aa568d3a68624c82a02255a3569862778cefae923135b292bfd7d46",
+    "code/final/ruler.py": "4b13a59b7ea52926b7641f204999dbce98d96d51ec49371b25dae015896f37ff",
+    "code/final/tags.py": "b8c00f80ba262e83ad57a02de9b25dcd57db11e0cf87473d22be3b42d935675b",
+    "code/final/seg_common.py": "849db4c6e49819150af7ac1e91100ab4f24a2773f9e439d33302dd1345693f6b",
+    "code/final/blend_public.py": "5815f64d58bbba3f815ddc68973812adad25b580a1927c32e6b705174e1f9096",
+    "code/final/offline/average_v23.py": "37f5464c0e91dfbcbdb0fe7ef4aeb7a001650755e6868db1663fcf8bb245c50a",
     "code/final/offline/refit_index_fallbacks.py": "ea18da9934d64dd77cbdbe884f4cfde08d4b8eb48b7fdf652af6398f6bf5a257",
     "code/final/params/anchors.json": "92a790e360e3e31c6bb3f209da0c9c13ed9434e1adeb227f340fb2ced0b8c9e1",
     "code/final/params/public_test_index.csv": "8c6c0433fd731a54c78ab6cf09222e01c8e2c2ad5c9c59f728faf6cb30aadc6d",

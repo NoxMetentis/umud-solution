@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""measure.py - painted probability maps -> PA / FL / MT the way the two UMUD raters measured them (brief 05b).
+"""measure.py - painted probability maps -> PA / FL / MT the way the two UMUD raters measured them.
 
 Input  : <maps_dir>/<image_id>_apo.png and <image_id>_fasc.png, uint8 = probability * 255, original image size.
 Scale  : ruler csv (px_per_mm, roi_l/t/r/b, layout).
@@ -47,11 +47,11 @@ sys.path.insert(0, HERE)
 import geometry as G  # noqa: E402  (code/final/geometry.py = copy of code/labeltool/geometry.py)
 
 DEFAULT_RULER = None          # code/final: the ruler csv is always passed in (fresh content-mode run of the input folder)
-PHYS_FL_RATIO = 1.0696          # FL = ratio * MT / sin(PA)  (median 7-expert FL*sinPA/MT, notes/competition-facts.md)
+PHYS_FL_RATIO = 1.0696          # FL = ratio * MT / sin(PA)  (median 7-expert FL*sinPA/MT)
 FL_RANGE_MM = (15.0, 250.0)     # same range as geometry.FL_WARN_MM
 PA_RANGE_DEG = (1.0, 70.0)
 MT_RANGE_MM = (1.0, 80.0)
-# brief 06c (all options default OFF): physiology window used by --relax, relaxation steps (fthr, min_vis_mm), texture limits
+# options of --relax (all default OFF): physiology window, relaxation steps (fthr, min_vis_mm), texture limits
 PHYS_PA_DEG = (3.0, 45.0)
 PHYS_FL_MM = (20.0, 250.0)
 RELAX_STEPS = ((0.35, 3.0), (0.35, 2.0), (0.2, 2.0), (0.2, 1.0))
@@ -75,7 +75,7 @@ CSV_PRED = ["image_id", "pa_deg", "fl_mm", "mt_mm"]
 CSV_DEBUG = ["image_id", "layout", "ppm", "roi", "flags", "n_bands", "n_long", "sup_thick_mm", "deep_thick_mm",
              "mt_mm", "mt_1", "mt_2", "mt_3", "mt_x_span", "n_cand", "n_drop_geom", "n_drop_range", "n_used",
              "pa_deg", "fl_mm", "fl_alt_mm", "fl_sd_mm", "pa_sd_deg", "fb_mt", "fb_pa", "fb_fl", "ms"]
-CSV_DEBUG_EXT = CSV_DEBUG + ["pair", "pair_mass", "relax_step", "tex_coh"]   # only written when a 06c option is on
+CSV_DEBUG_EXT = CSV_DEBUG + ["pair", "pair_mass", "relax_step", "tex_coh"]   # only written when a relaxation option is on
 CSV_FASC = ["image_id", "idx", "used", "x_mid", "vis_px", "fl_mm", "pa_deg", "ext_frac", "rank_key"]
 
 
@@ -105,19 +105,19 @@ class Opts:
     relax = False           # retry with relaxed fascicle filters (physiology window PA 3-45, FL 20-250) when < 3 candidates
     pa_texture = False      # last resort before the layout fallback: fibre angle from the fascicle-map structure tensor
     roi_clamp = False       # clip the ROI to the image instead of slicing with negative/overlong indices
-    # brief 06d (all default = old behaviour)
+    # (all default = old behaviour)
     pa_mode = "fl_lines"    # fl_lines (PA of the same fascicle lines as FL) | insertion (host style: pieces ending at the deep border)
     ins_frac = 0.25         # insertion: deep end of the visible piece within this fraction of the muscle thickness above the deep border
     n_pa = 3                # insertion: median of the best N pieces (nearest the ROI centre)
     fl_rank = "centre_ext"  # centre_ext (distance from centre + extrapolated fraction) | centre (distance from centre only)
     mt_ref = "overlap"      # overlap (--mt-xs fractions of the x-overlap of the two bands) | image (fractions of the ROI width)
     hampel = False          # DL_Track-style Hampel filter (window 4, 1 MAD) on per-fascicle PA and FL before the median
-    # brief 06f (default OFF = old behaviour)
+    # (default OFF = old behaviour)
     bridge = False          # longer fascicles: hysteresis (bridge_lo .. fthr) + join collinear pieces (gap bridge_gap_mm, angle bridge_ang)
     bridge_lo = 0.30        # hysteresis low threshold (components of F >= lo that contain F >= fthr); >= fthr = no hysteresis
     bridge_gap_mm = 8.0     # max gap between facing ends of two pieces to be joined (0 = no joining)
     bridge_ang = 5.0        # max direction difference (deg, mod 180) of two pieces to be joined
-    # brief 06j (default OFF = old behaviour)
+    # (default OFF = old behaviour)
     fibre_trace = False     # trace whole (curved) fibres through the muscle (curve.py); needed for pa_at != lines / fl_mode != lines
     pa_at = "lines"         # lines | insertion_tangent (tangent of the traced fibre over its last tan_len_mm vs the LOCAL deep tangent) | chord
     tan_len_mm = 5.0        # insertion_tangent: path length before the deep border over which the tangent is fitted
@@ -127,7 +127,7 @@ class Opts:
                             # PA traces are also limited to fibres painted down to within ins_frac of the thickness above the deep border
                             # (as pa_mode insertion); none left -> all valid traces, flag curve_ins_fb
     curve_gap_mm = 15.0     # unsupported path after which the curvature continuation decays to a straight line
-    deep_edge = "as_is"     # as_is | inner_strict (06j: move the deep border up to the raw-image upper edge of the bright band where it lies below)
+    deep_edge = "as_is"     # as_is | inner_strict (move the deep border up to the raw-image upper edge of the bright band where it lies below)
     # aponeurosis extension outside the picture (FL-tail fix, default off = old behaviour)
     chain = False           # v3: chain painted pieces across gaps (DL_Track curved style); FL = arc of the chained curve + straight end-tangent extensions
     pick = "old"            # chain only: old (rank by distance of the visible centre to the band centre) | consensus (central 60 %, pick_n angles closest to the median)
@@ -136,17 +136,17 @@ class Opts:
     fl_central = 0          # 0 = off; N > 0: FL (and line-PA) from the N pieces whose VISIBLE-piece centre is nearest the horizontal centre of the muscle band (ties: longer piece first)
     ext_mode = "off"        # off | top (old top border, deep border parallel to it with a 40 px direction blend) | edge (start at the own old edge value, common slope) | par (common slope of the two whole-picture fitted lines, anchored on each own fitted line) |
                             # par_mt (same slope, outside thickness = centre thickness MT around the midline) | local (control: old edge slopes, anchored on the border)
-    mimic = "off"           # mimic NeuAge (runs/neuage_style): off | full2 | full3 (v2 / v3, see FAILURE_MODES U, W) | borders (straight whole-line borders + learned offsets, old fibre selection) | full (borders + exactly 3 curved lines, FL/PA read like extract.py)
-    tilt = "off"            # brief 07d: off | geom (common whole-line direction of the ruler's own lines for FL and PA) | stream (E1 structure-tensor streamlines from the ruler's own start points to its own deep border) | stream_chord (stream, FL = chord)
-    fl_consist = "off"      # brief 07h: off | piece (drop FL-selection candidates whose own FL*sin(PA)/thickness-at-their-visible-centre exceeds fl_consist_tau; needs >= 3 survivors)
-    fl_consist_tau = 1.37   # q90 of the piece ratio over the used pieces of expert35 + NeuAge half A (brief 07h section 4)
-    local_out = False       # brief 07h: write local.csv (MT_local at the visible / middle position of the used pieces); only adds a file
-    apo_rescue = False      # brief 07i: when the normal search finds < 2 long bands (apo_lt2 -> layout-median fallback), retry once with a wider fragment merge before falling back
-    apo_rescue_gap = 0.40   # brief 07i: max gap (fraction of the ROI width) between two x-disjoint fragments that are chained in the retry (normal: gap_frac = 0.20)
-    # audit40 / brief 07bj (default OFF = bit-identical to code/measure/measure.py)
+    mimic = "off"           # mimic NeuAge: off | full2 | full3 (v2 / v3) | borders (straight whole-line borders + learned offsets, old fibre selection) | full (borders + exactly 3 curved lines, FL/PA read like extract.py)
+    tilt = "off"            # off | geom (common whole-line direction of the ruler's own lines for FL and PA) | stream (E1 structure-tensor streamlines from the ruler's own start points to its own deep border) | stream_chord (stream, FL = chord)
+    fl_consist = "off"      # off | piece (drop FL-selection candidates whose own FL*sin(PA)/thickness-at-their-visible-centre exceeds fl_consist_tau; needs >= 3 survivors)
+    fl_consist_tau = 1.37   # q90 of the piece ratio over the used pieces of expert35 + NeuAge half A
+    local_out = False       # write local.csv (MT_local at the visible / middle position of the used pieces); only adds a file
+    apo_rescue = False      # when the normal search finds < 2 long bands (apo_lt2 -> layout-median fallback), retry once with a wider fragment merge before falling back
+    apo_rescue_gap = 0.40   # max gap (fraction of the ROI width) between two x-disjoint fragments that are chained in the retry (normal: gap_frac = 0.20)
+    # (default OFF = same output as without these options)
     apo_thr_retry = ()      # rule F: when < 2 long bands (normal + relaxed), retry find_bands at these lower apo thresholds, first with >= 2 long bands wins (flag apo_thr=<t>)
     wmed_pow = None         # rule W: None = off; else the median over pieces is a weighted median with weights vis_px ** wmed_pow (0.0 = all weights 1 = plain median)
-    border_hook = None      # brief 07e (error-source swaps only): callable(image_id, (l, t, r, b)) -> (sup, deep) border dicts in ROI-crop pixels (geometry.py format + xs/ys/x0/x1) or None; replaces the ruler's own borders. None = old behaviour
+    border_hook = None      # (error-source swaps only) callable(image_id, (l, t, r, b)) -> (sup, deep) border dicts in ROI-crop pixels (geometry.py format + xs/ys/x0/x1) or None; replaces the ruler's own borders. None = old behaviour
 
     def __init__(self, **kw):
         for k, v in kw.items():
@@ -577,7 +577,7 @@ def _hough_split(xs, ys, min_len, min_pix, wts=None, tol=2.5, max_lines=6):
 
 
 def _bridge_pieces(M, inside, ppm, opts):
-    """Join collinear line pieces of the boolean mask M by drawing a 1 px line between their facing ends (06f, FAILURE_MODES H7).
+    """Join collinear line pieces of the boolean mask M by drawing a 1 px line between their facing ends.
     Pieces join only if gap <= bridge_gap_mm, direction difference < bridge_ang (mod 180), both facing ends within the lateral
     tolerance max(2 px, gap*tan(ang)) of the other piece's line, no overlap along the axis, every end used once, and the whole
     joining line inside the muscle interior. Greedy by increasing gap. Returns (new mask, number of joins)."""
@@ -652,7 +652,7 @@ def _bridge_pieces(M, inside, ppm, opts):
 
 
 def _hysteresis_bridge(F, Mhi, inside, ppm, opts):
-    """06f: hysteresis (components of F >= bridge_lo inside the interior that contain a pixel F >= fthr) then _bridge_pieces."""
+    """hysteresis (components of F >= bridge_lo inside the interior that contain a pixel F >= fthr) then _bridge_pieces."""
     M = Mhi
     if opts.bridge_lo < opts.fthr:
         lab, n = ndi.label((F >= opts.bridge_lo) & inside, structure=np.ones((3, 3), bool))
@@ -916,7 +916,7 @@ def hampel_filter(v, window=4, n_mad=1.0):
 
 
 def _wmedian(v, w):
-    """Weighted median (audit40 rule W). Equal weights give exactly np.median (the two middle values are averaged when the cumulative weight is exactly one half)."""
+    """Weighted median. Equal weights give exactly np.median (the two middle values are averaged when the cumulative weight is exactly one half)."""
     v = np.asarray(v, float)
     w = np.asarray(w, float)
     o = np.argsort(v, kind="stable")
@@ -944,7 +944,7 @@ def _aggregate(v, how):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# 3a. mimic NeuAge (runs/neuage_style/rules.md; all numbers learned on half A of the persons only; FAILURE_MODES.md section T)
+# 3a. mimic NeuAge (all numbers learned on half A of the persons only)
 # ---------------------------------------------------------------------------------------------------------------------
 MIMIC_RULES = {
     "rules_json_sha256": "ed4b5e36db0e718b8786d15ef1011fa683a9b266397f1ed0de704754f2457804",
@@ -1089,7 +1089,7 @@ def mimic_lines(Fm, sup, deep, ppm, opts, W, R=None, prior=True):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# 3a'. mimic NeuAge v2 (`--mimic full2`; runs/neuage_style/rules2.md; every constant learned on half A of the persons only; FAILURE_MODES.md section U)
+# 3a'. mimic NeuAge v2 (`--mimic full2`; every constant learned on half A of the persons only)
 # ---------------------------------------------------------------------------------------------------------------------
 MIMIC2_RULES = {
     "rules2_json_sha256": "1416241c911a01da7bc8a7d78d5503722c4a9a3cb7cfb175ea73289f934431e9",
@@ -1366,7 +1366,7 @@ def mimic2_lines(Fm, sup, deep, ppm, opts, W, R=None, prior=True):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# 3a''. mimic NeuAge v3 (`--mimic full3`; runs/neuage_style/rules3.md; every constant learned on half A of the persons only, person-grouped CV; FAILURE_MODES.md section W)
+# 3a''. mimic NeuAge v3 (`--mimic full3`; every constant learned on half A of the persons only, person-grouped CV)
 #       v1 borders + v2 chaining / continuation / neighbour rule + learned pick on FL reliability (minimum painted length) + direction consensus
 # ---------------------------------------------------------------------------------------------------------------------
 MIMIC3_FEATS = ("dp", "dp2", "q", "arc_mm", "log_arc", "n_pieces", "faint", "pa_gap")
@@ -1496,7 +1496,7 @@ def mimic3_lines(Fm, sup, deep, ppm, opts, W, R=None, prior=True):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# 3b. brief 06c helpers (band pair choice, candidate collection with optional relaxation, fibre texture)
+# 3b. relaxation helpers (band pair choice, candidate collection with optional relaxation, fibre texture)
 # ---------------------------------------------------------------------------------------------------------------------
 def pick_pair(long_, Fm, opts):
     """Adjacent pair (i, i+1) of the height-sorted long bands with the largest fascicle-map mass between the inner edges
@@ -1604,9 +1604,9 @@ def texture_estimate(Fm, sup, deep, geom, ppm, opts):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# 3b. tilt in the real ruler (brief 07d; FAILURE_MODES.md section Y). Everything below runs ONLY with opts.tilt != "off".
+# 3b. tilt in the real ruler. Everything below runs ONLY with opts.tilt != "off".
 # ---------------------------------------------------------------------------------------------------------------------
-TILT_RHO = 32               # E1 integration sigma (px), fixed by name (07c E1_r32)
+TILT_RHO = 32               # E1 integration sigma (px), fixed by name (E1_r32)
 TILT_LAST_FRAC = 0.20       # T2/T3 PA: chord of the last 20 % of the streamline (arc length)
 
 
@@ -1630,7 +1630,7 @@ def _acute(a, b):
 
 def tilt_field(fasc_full, sup, deep, roi):
     """E1_r32 field (dir_baseline.tensor_field, unchanged) of the full-size fascicle map at the ruler's OWN borders. -> (field, supA, deepA)."""
-    import dir_baseline_min as DB            # lazy: 07c module, never imported with the default options
+    import dir_baseline_min as DB            # lazy: tilt module, never imported with the default options
     l, t, r, b = roi
     sA, dA = _CropBorder(sup, l, t), _CropBorder(deep, l, t)
     F = fasc_full.astype(np.float64)
@@ -1651,7 +1651,7 @@ def tilt_apply(opts, sel, ins, sup, deep, fasc_full, roi, ppm, field=None):
         th = [DB.orient_of(e["deep_pt"][0] - e["sup_pt"][0], e["deep_pt"][1] - e["sup_pt"][1]) for e in pa_pieces]
         if opts.wmed_pow is None:
             theta = DB.circ_median_orient(th)
-        else:                                       # audit40 rule W: same anchor (doubled-angle mean), weighted median of the deviations
+        else:                                       # weighted-median rule: same anchor (doubled-angle mean), weighted median of the deviations
             th_ = np.asarray(th, float)
             c_ = 0.5 * math.degrees(math.atan2(np.sin(np.deg2rad(2 * th_)).sum(), np.cos(np.deg2rad(2 * th_)).sum()))
             dev_ = (th_ - c_ + 90.0) % 180.0 - 90.0
@@ -1742,13 +1742,13 @@ def thickness_mm(sup, deep, x, ppm):
 
 
 def piece_ratio(e, sup, deep, ppm, where="vis"):
-    """Brief 07h: FL*sin(PA)/thickness of ONE fibre piece; thickness at the centre of its visible piece (vis) or at the middle of its extrapolated line (mid)."""
+    """FL*sin(PA)/thickness of ONE fibre piece; thickness at the centre of its visible piece (vis) or at the middle of its extrapolated line (mid)."""
     th = thickness_mm(sup, deep, e["x_vis"] if where == "vis" else e["x_mid"], ppm)
     return e["fl_mm"] * math.sin(math.radians(e["pa_deg"])) / th if th > 0 else float("inf")
 
 
 def local_mt(sel, sup, deep, ppm):
-    """Brief 07h: MT_local = median thickness (mm) at the visible-piece centres of the used pieces, and the same at the middle of their lines. NaN without pieces."""
+    """MT_local = median thickness (mm) at the visible-piece centres of the used pieces, and the same at the middle of their lines. NaN without pieces."""
     if not sel:
         return float("nan"), float("nan")
     return (float(np.median([thickness_mm(sup, deep, e["x_vis"], ppm) for e in sel])),
@@ -1805,7 +1805,7 @@ def measure_image(apo_u8, fasc_u8, ppm, roi, layout, opts=None, want_geom=False,
             long_ = [bd for bd in bands if len(bd["x"]) >= 0.5 * opts.min_band_frac * W]
             if len(long_) >= 2:
                 flags.append("apo_relaxed")
-        if len(long_) < 2 and opts.apo_thr_retry:              # audit40 rule F: the apo map may peak just below the threshold -> retry at lower thresholds before rescue / fallback
+        if len(long_) < 2 and opts.apo_thr_retry:              # the apo map may peak just below the threshold -> retry at lower thresholds before rescue / fallback
             for thr_r in opts.apo_thr_retry:
                 o_t = copy.copy(opts)
                 o_t.thr = thr_r
@@ -1815,7 +1815,7 @@ def measure_image(apo_u8, fasc_u8, ppm, roi, layout, opts=None, want_geom=False,
                     long_ = long_t
                     flags.append("apo_thr=%.2f" % thr_r)
                     break
-        if len(long_) < 2 and opts.apo_rescue:                 # brief 07i (default off): chain collinear fragments across wider gaps before giving up
+        if len(long_) < 2 and opts.apo_rescue:                 # (default off) chain collinear fragments across wider gaps before giving up
             o_r = copy.copy(opts)
             o_r.gap_frac = opts.apo_rescue_gap
             bands_r, _gm_r = find_bands(A, o_r)
@@ -1829,7 +1829,7 @@ def measure_image(apo_u8, fasc_u8, ppm, roi, layout, opts=None, want_geom=False,
         if len(long_) < 2:
             flags.append("apo_lt2")
             if len(long_) == 1 and (opts.relax or opts.pa_texture):
-                flags.append("apo_one_band")        # E4: the second border is never invented
+                flags.append("apo_one_band")        # the second border is never invented
         else:
             long_.sort(key=lambda bd: float(bd["cen"].mean()))
             bs, bd_ = long_[0], long_[1]
@@ -1843,7 +1843,7 @@ def measure_image(apo_u8, fasc_u8, ppm, roi, layout, opts=None, want_geom=False,
             ey = {"inner": (bs["bot"], bd_["top"]), "center": (bs["cen"], bd_["cen"])}[opts.mt_edge]
             if opts.deep_edge == "inner_strict" and opts.mt_edge == "inner":
                 if img_u8 is not None and img_u8.ndim == 2 and img_u8.shape[0] >= b and img_u8.shape[1] >= r:
-                    import curve as _curve_e         # lazy: 06j
+                    import curve as _curve_e         # lazy: optional module
                     new_top, n_chg = _curve_e.refine_deep_edge(img_u8[t:b, l:r].astype(np.float32), bd_["x"], ey[1], ppm)
                     if n_chg:
                         ey = (ey[0], new_top)
@@ -1897,7 +1897,7 @@ def measure_image(apo_u8, fasc_u8, ppm, roi, layout, opts=None, want_geom=False,
                     flags.append("mimic2_borders" + ("" if mim_info["ok"] else "_skip=" + mim_info["skipped"]))
                     ext_info_all.update({"mimic_" + k: v for k, v in mim_info.items()})
                 geom = {"sup": sup, "deep": deep, "xs": xs, "xa": xa, "xb": xb}
-    if opts.border_hook is not None and iid is not None:          # brief 07e: true borders instead of the ruler's own (default: no hook, nothing happens)
+    if opts.border_hook is not None and iid is not None:          # true borders instead of the ruler's own (default: no hook, nothing happens)
         tb = opts.border_hook(iid, (l, t, r, b))
         if tb is not None:
             sup_t, deep_t = tb
@@ -1984,7 +1984,7 @@ def measure_image(apo_u8, fasc_u8, ppm, roi, layout, opts=None, want_geom=False,
             pa_v = list(hampel_filter([e["pa_deg"] for e in seq]))
             flags.append("hampel")
         if opts.wmed_pow is not None and opts.hampel:
-            raise ValueError("audit40 rule W is not defined together with hampel")
+            raise ValueError("the weighted-median rule is not defined together with hampel")
         res["fl"] = _agg_w(fl_v, [e["vis_px"] for e in sel], opts)
         res["pa"] = _agg_w(pa_v, [e["vis_px"] for e in sel], opts)
         if opts.pa_mode == "insertion":
@@ -2057,7 +2057,7 @@ def measure_image(apo_u8, fasc_u8, ppm, roi, layout, opts=None, want_geom=False,
             flags.append("mid=%d_lvl%d" % (len(mpk), lvl))
     traces, tr_pa, tr_fl = [], [], []
     if opts.fibre_trace and sup is not None and Fm is not None:
-        import curve as _curve          # lazy: 06j module, never imported with the default options
+        import curve as _curve          # lazy: optional module, never imported with the default options
         Gc = None
         if opts.curve_img_w > 0:
             if img_u8 is not None and img_u8.ndim == 2 and img_u8.shape[0] >= b and img_u8.shape[1] >= r:
@@ -2235,7 +2235,7 @@ def write_csv(path, header, rows):
 
 
 def load_image(images_dir, rid, mid):
-    """gray uint8 raw image for an id (06j), or None. Tries <rid>, <mid> and stem + .tif/.tiff/.png/.jpg."""
+    """gray uint8 raw image for an id, or None. Tries <rid>, <mid> and stem + .tif/.tiff/.png/.jpg."""
     if not images_dir:
         return None
     for nm in (rid, mid, _stem(rid) + ".tif", _stem(mid) + ".tif", _stem(rid) + ".png", _stem(rid) + ".jpg"):
@@ -2361,7 +2361,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--maps-dir", required=True)
     ap.add_argument("--ruler", default=DEFAULT_RULER)
-    ap.add_argument("--out", default=None, help="default runs/measure/<UTC ts>")
+    ap.add_argument("--out", default=None, help="output folder (default: a new time-stamped folder)")
     ap.add_argument("--thr", type=float, default=Opts.thr)
     ap.add_argument("--fthr", type=float, default=Opts.fthr)
     ap.add_argument("--mt-edge", choices=("inner", "center"), default=Opts.mt_edge)
@@ -2379,24 +2379,24 @@ def main(argv=None):
     ap.add_argument("--min-vis-mm", type=float, default=Opts.min_vis_mm)
     ap.add_argument("--edge-method", choices=("mass", "cross"), default=Opts.edge_method)
     ap.add_argument("--band-pick", choices=("first", "fascicles"), default=Opts.band_pick,
-                    help="3+ bands: first = top two (default); fascicles = adjacent pair with most fascicle-map mass (06c)")
-    ap.add_argument("--relax", action="store_true", help="retry with relaxed fascicle filters inside physiology (06c)")
-    ap.add_argument("--pa-texture", action="store_true", help="last resort: fibre angle from the fascicle-map structure tensor (06c)")
-    ap.add_argument("--roi-clamp", action="store_true", help="clip the ROI to the image (negative roi_l etc.) (06c)")
+                    help="3+ bands: first = top two (default); fascicles = adjacent pair with most fascicle-map mass")
+    ap.add_argument("--relax", action="store_true", help="retry with relaxed fascicle filters inside physiology")
+    ap.add_argument("--pa-texture", action="store_true", help="last resort: fibre angle from the fascicle-map structure tensor")
+    ap.add_argument("--roi-clamp", action="store_true", help="clip the ROI to the image (negative roi_l etc.)")
     ap.add_argument("--pa-mode", choices=("fl_lines", "insertion"), default=Opts.pa_mode,
-                    help="fl_lines = PA from the FL lines (default); insertion = host style, pieces ending near the deep border (06d)")
+                    help="fl_lines = PA from the FL lines (default); insertion = host style, pieces ending near the deep border")
     ap.add_argument("--ins-frac", type=float, default=Opts.ins_frac)
     ap.add_argument("--n-pa", type=int, default=Opts.n_pa)
     ap.add_argument("--fl-rank", choices=("centre_ext", "centre"), default=Opts.fl_rank)
     ap.add_argument("--mt-ref", choices=("overlap", "image"), default=Opts.mt_ref)
-    ap.add_argument("--hampel", action="store_true", help="Hampel filter (window 4, 1 MAD) on per-fascicle PA and FL (06d)")
-    ap.add_argument("--bridge", action="store_true", help="longer fascicles: hysteresis + join collinear pieces (06f)")
+    ap.add_argument("--hampel", action="store_true", help="Hampel filter (window 4, 1 MAD) on per-fascicle PA and FL")
+    ap.add_argument("--bridge", action="store_true", help="longer fascicles: hysteresis + join collinear pieces")
     ap.add_argument("--bridge-lo", type=float, default=Opts.bridge_lo)
     ap.add_argument("--bridge-gap-mm", type=float, default=Opts.bridge_gap_mm)
     ap.add_argument("--bridge-ang", type=float, default=Opts.bridge_ang)
-    ap.add_argument("--fibre-trace", action="store_true", help="trace whole curved fibres (curve.py, 06j)")
+    ap.add_argument("--fibre-trace", action="store_true", help="trace whole curved fibres (curve.py)")
     ap.add_argument("--pa-at", choices=("lines", "insertion_tangent", "chord"), default=Opts.pa_at,
-                    help="PA source with --fibre-trace: lines (old) | insertion_tangent | chord (06j)")
+                    help="PA source with --fibre-trace: lines (old) | insertion_tangent | chord")
     ap.add_argument("--tan-len-mm", type=float, default=Opts.tan_len_mm)
     ap.add_argument("--fl-mode", choices=("lines", "chord", "arc"), default=Opts.fl_mode)
     ap.add_argument("--curve-img-w", type=float, default=Opts.curve_img_w)
@@ -2411,13 +2411,13 @@ def main(argv=None):
     ap.add_argument("--ext-mode", choices=("off", "top", "blend", "edge", "par", "par_mt", "local"), default=Opts.ext_mode,
                     help="aponeurosis lines outside the picture: off (old) | par | par_mt | local (control)")
     ap.add_argument("--mimic", choices=("off", "borders", "full", "full2", "full3"), default=Opts.mimic, help="mimic NeuAge: off | borders (straight whole-line borders) | full (borders + exactly 3 curved lines)")
-    ap.add_argument("--tilt", choices=("off", "geom", "stream", "stream_chord"), default=Opts.tilt, help="07d: fibre tilt for FL/PA: off | geom | stream | stream_chord")
-    ap.add_argument("--fl-consist", choices=("off", "piece"), default=Opts.fl_consist, help="07h: drop FL candidates whose own FL*sinPA/thickness exceeds --fl-consist-tau")
+    ap.add_argument("--tilt", choices=("off", "geom", "stream", "stream_chord"), default=Opts.tilt, help="fibre tilt for FL/PA: off | geom | stream | stream_chord")
+    ap.add_argument("--fl-consist", choices=("off", "piece"), default=Opts.fl_consist, help="drop FL candidates whose own FL*sinPA/thickness exceeds --fl-consist-tau")
     ap.add_argument("--fl-consist-tau", type=float, default=Opts.fl_consist_tau)
-    ap.add_argument("--local-out", action="store_true", help="07h: also write local.csv (MT_local)")
-    ap.add_argument("--apo-rescue", action="store_true", help="07i: retry a failed aponeurosis search (< 2 long bands) with a wider fragment merge (--apo-rescue-gap) before the layout fallback")
+    ap.add_argument("--local-out", action="store_true", help="also write local.csv (MT_local)")
+    ap.add_argument("--apo-rescue", action="store_true", help="retry a failed aponeurosis search (< 2 long bands) with a wider fragment merge (--apo-rescue-gap) before the layout fallback")
     ap.add_argument("--apo-rescue-gap", type=float, default=Opts.apo_rescue_gap)
-    ap.add_argument("--images-dir", default=None, help="raw images (for the 06j orientation field / deep-edge check)")
+    ap.add_argument("--images-dir", default=None, help="raw images (for the orientation field / deep-edge check)")
     ap.add_argument("--overlays", type=int, default=0)
     ap.add_argument("--limit", type=int, default=None)
     a = ap.parse_args(argv)

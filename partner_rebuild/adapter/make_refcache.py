@@ -6,10 +6,10 @@ The folder holds, for the pick's measure-stage output (its `cache/` on the 309 t
                                           sha256 of the IMAGE FILE (columns image_id and okey replaced), so no file name is needed
   muscle_ref.csv                          OCR-only muscle table (muscle_table.py rule), rows keyed by sha256
   reference_frozen.csv                    the pick's final_A in published names (our own retrained output, error model fitted on the
-                                          partner's PUBLISHED benchmark tables), for gate G3b and the local reproduction check
+                                          public solution's PUBLISHED benchmark tables), for gate G3b and the local reproduction check
   ref_names.csv                           sha256 -> published image name (names only)
   MANIFEST.json                           sha256 of every file, pick id and member checkpoint hashes (run_chain.py checks it at every run)
-The benchmark tables (static / vl / dynamic) are NOT shipped: the chain reads the partner's published ones from their dataset
+The benchmark tables (static / vl / dynamic) are NOT shipped: the chain reads the public solution's published ones from their dataset
 (sha256-pinned), exactly as their own final_A does (error model "pubEM").
 `reference_frozen_ocronly.csv` is added afterwards by `run_chain.py make-ocr-reference` (it refreshes the MANIFEST).
 
@@ -44,8 +44,7 @@ def sha(p) -> str:
 
 
 def build_reference(ds: Path, test_cache: Path, test_images: Path, out_csv: Path, py: str) -> dict:
-    """The pick's frozen build, published muscle table, benchmark tables = the partner's published ones (what `member()` of
-    runs/rebuild/s10_partner/outens/run_outens.py does): test rows from `test_cache`, everything else from their dataset."""
+    """The pick's frozen build, published muscle table, benchmark tables = the public solution's published ones (what `member()` of our earlier driver script does): test rows from `test_cache`, everything else from their dataset."""
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         repo = td / "repo"

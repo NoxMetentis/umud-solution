@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Maps stage P2 of the partner chain, new-image form (GPL-3.0-only, own code).
+"""Maps stage P2 of the public-solution chain, new-image form (GPL-3.0-only, own code).
 
 Their `kaggle/infer_maskbank/pipeline.py` (read-only, sha256 e33606355968...) is copied to the work folder and
 patched by exact-once text replacements, as in the retrain kernels (`make_kernels.py` patches MB_*). The patches only
@@ -89,7 +89,7 @@ def patch(pipeline: Path, out: Path) -> dict:
 
 
 def avg_stack(arrs: list[np.ndarray]) -> np.ndarray:
-    """Copy of avg_stack of runs/rebuild/s10_partner/kernels/screen_kavg_template.py (the audited k-average rule):
+    """Copy of avg_stack of our k-average screening script (the audited k-average rule):
     sequential float32 sum / float(k), np.rint (half to even), clip 0..255, uint8."""
     m = arrs[0].astype(np.float32)
     for x in arrs[1:]:

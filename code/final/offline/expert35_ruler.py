@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """OFFLINE (R2 refit). Ruler table of the 35 UMUD expert benchmark images (OSF, CC-BY-4.0) in the measure40 ruler format.
-The original table (runs/seg/expert35_cpu/ruler_expert35.csv) is lost. Reconstruction, each item with its evidence:
+The original table (ruler_expert35.csv) is lost. Reconstruction, each item with its evidence:
   px_per_mm = Scale_pixel_per_cm / 10 of the benchmark xlsx (only the ImageID and scale columns are read; code/labeltool/prep.py expert_rows
               made the same numbers for the label tool);
   ROI       = the whole picture (0, 0, W, H): the surviving ROI columns of that table (umud-ft10-data-v1 labels__lines_v1.json x0 / x1, built

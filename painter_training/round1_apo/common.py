@@ -1,6 +1,6 @@
-"""Shared helpers for code/seg (brief 05a). Imported AFTER the entry script has printed BOOT.
+"""Shared helpers for the segmentation scripts. Imported AFTER the entry script has printed BOOT.
 
-Pixel-centre convention (documented, tested by run_smoke.py checks S8):
+Pixel-centre convention (documented, tested by pixel-centre checks of the original job bundle):
   every resize is F.interpolate(mode="bilinear", align_corners=False): pixel i of an N-pixel axis has its centre at i + 0.5,
   and a resize N -> M maps centre (i + 0.5) to (i + 0.5) * M / N. Padding is only added at the right/bottom, so no
   coordinate offset is introduced. Prediction maps are cropped to the valid area and resized back to the ORIGINAL size
@@ -240,7 +240,7 @@ def build_model(encoder, weights):
         if w is not None:
             raise PretrainedError("could not build %s with weights=%s: %s: %s" % (encoder, w, type(e).__name__, e))
         raise
-    log("ENCODER_WEIGHTS %s %s" % (encoder, ("%s loaded" % w) if w else "NONE (random init, smoke only)"))
+    log("ENCODER_WEIGHTS %s %s" % (encoder, ("%s loaded" % w) if w else "NONE (no pretrained encoder weights; parameters come from the checkpoint loaded next, if any)"))
     return m
 
 

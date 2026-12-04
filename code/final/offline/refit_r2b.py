@@ -17,7 +17,7 @@ Label values are never printed or written: outputs are fitted parameters, pool s
 import argparse, copy, glob, hashlib, json, os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import refit_pa as RP  # noqa: E402  (fitlib/calibrate.py with the calib_07ad indicator fitter / apply installed)
+import refit_pa as RP  # noqa: E402  (fitlib/calibrate.py with the indicator calibrator indicator fitter / apply installed)
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.stats import theilslopes  # noqa: E402

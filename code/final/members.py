@@ -2,13 +2,13 @@
 the layout that build_final.py reads (so Stage A and Stage B share the whole downstream path).
 Recipes (copied, see each step):
   painter : apo = round-1 apo U-Net (apo_best.pt, sha e1c31246); fasc = rint((v2 + v3) / 2) of the round-2 fasc U-Nets (v2 cb222572, v3 6a61b86d);
-            code/seg/infer.py predict_prob at the original size, pad to x32 ('old canvas'), hflip TTA (code/final/seg_common.py = copy of code/seg/common.py).
-  members : measure40.py run_dir (copy of runs/audit40/kernel/code/measure40.py), 12 configs of runs/audit40/kernel/code/p2_measure.py CFG,
-            tree T_off = rule off, tree T_F = apo_rescue for every member (audit40 variant F).
-  texture : tricks.texture_pa on the measure geometry (p2_measure.py tex_unit): T_off tex = off, T_F tex = F, rescue tex = off + apo_rescue (both trees).
-  rawR    : R member (T_off) + rescue texture blend a = 0.5, %.4f (tricks.write_variant_run; the stored 07i var_R_test/pred.csv).
-  D1 cands + FL end reads: runs/audit35/p1_cands.py + runs/research26/p26_cands.py measure_image (BASE + local_out + apo_rescue, raw image)
-            and runs/research34/r34_fl_ends.py reads() (inner / straight border intersections)."""
+            painter_training/round2_fasc/infer.py predict_prob at the original size, pad to x32 ('old canvas'), hflip TTA (code/final/seg_common.py = copy of painter_training/round2_fasc/common.py).
+  members : measure40.py run_dir, 12 member configs (CFG),
+            tree T_off = rule off, tree T_F = apo_rescue for every member.
+  texture : tricks.texture_pa on the measure geometry: T_off tex = off, T_F tex = F, rescue tex = off + apo_rescue (both trees).
+  rawR    : R member (T_off) + rescue texture blend a = 0.5, %.4f (tricks.write_variant_run; the stored raw R member output).
+  D1 cands + FL end reads: measure_image (BASE + local_out + apo_rescue, raw image)
+            and reads() of the FL ends (inner / straight border intersections)."""
 import os, sys, time, math, hashlib, pickle
 import numpy as np
 import pandas as pd
@@ -28,7 +28,7 @@ WEIGHTS_SHA = {"apo": "e1c31246", "v2": "cb222572", "v3": "6a61b86d"}
 T12 = "telemed_1200x800_tif_lticks"
 
 
-# ---------------------------------------------------------------- step 4 fallback: which images Stage B can measure
+# ---------------------------------------------------------------- new-image fallback: which images Stage B can measure
 def measurable(rec):
     """A ruler record with a layout, a px/mm and an ROI. Other images (unreadable, unknown layout, no scale) are not painted or
     measured; build_final gives them a safety-net row. On the 309 test images every record is measurable (default output unchanged)."""
@@ -42,8 +42,8 @@ def measurable(rec):
 def paint(paths, weights_dir, maps_dir, log, threads=4, device="cpu", amp=False):
     """One model in memory at a time (RAM < 2 GB on the laptop): apo maps, then v2 and v3 fasc maps (uint8 kept in a temp dir), then the average.
     Per-image arithmetic is unchanged (predict_prob, rint(p * 255), rint((v2 + v3) / 2)).
-    device / amp (added 2026-11-24, defaults = the CPU float32 path, unchanged): device="cuda", amp=True paints like the original
-    GPU maps (code/seg/infer.py: float16 autocast via seg_common.predict_prob)."""
+    device / amp (defaults = the CPU float32 path, unchanged): device="cuda", amp=True paints like the original
+    GPU maps (painter_training/round2_fasc/infer.py: float16 autocast via seg_common.predict_prob)."""
     _st = [os.path.splitext(os.path.basename(ip))[0] for ip in paths]
     if len(set(_st)) != len(_st):
         raise SystemExit("Stage B: two input files share a name stem (e.g. a.tif and a.png); rename one before running")
@@ -55,7 +55,7 @@ def paint(paths, weights_dir, maps_dir, log, threads=4, device="cpu", amp=False)
     dev = torch.device(device)
     if dev.type == "cuda":
         assert torch.cuda.is_available(), "--paint-device cuda but no CUDA device"
-        torch.backends.cudnn.benchmark = False      # as code/seg/infer.py:71 -> common.seed_all (audit s11 F1); cuda path only
+        torch.backends.cudnn.benchmark = False      # as painter_training/round2_fasc/infer.py -> common.seed_all; cuda path only
         torch.backends.cudnn.deterministic = True
         log("paint on %s (%s), float16 autocast %s, cudnn %s, channels_last model, cudnn deterministic" % (dev, torch.cuda.get_device_name(0), bool(amp), torch.backends.cudnn.version()))
     os.makedirs(maps_dir, exist_ok=True)
@@ -64,7 +64,7 @@ def paint(paths, weights_dir, maps_dir, log, threads=4, device="cpu", amp=False)
     for k, f in WEIGHTS.items():
         p = os.path.join(weights_dir, f)
         h = hashlib.sha256(open(p, "rb").read()).hexdigest()
-        if os.environ.get("UMUD_ALLOW_NEW_WEIGHTS") == "1":   # added 2026-11-24 for path (c) of the package README: retrained weights
+        if os.environ.get("UMUD_ALLOW_NEW_WEIGHTS") == "1":   # retrained weights (WRITEUP.md)
             if not h.startswith(WEIGHTS_SHA[k]): log("WARNING: %s sha %s is not the submitted %s weight %s (UMUD_ALLOW_NEW_WEIGHTS=1)" % (p, h[:8], k, WEIGHTS_SHA[k]))
         else:
             assert h.startswith(WEIGHTS_SHA[k]), (p, h[:8])

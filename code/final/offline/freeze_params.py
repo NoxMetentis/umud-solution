@@ -2,13 +2,13 @@
 code/final/build_final.py never reads a label file, a manifest, a ruler table or a test-id table at prediction time.
 
 What is frozen (all DECLARED in code/final/params/PARAMS.md):
-  calib/<tree>/<chain>/<member>.json : per-member calibrator params = the stored FL/MT params of the audit40 tree + the PA model that
-      calib_07ad.calibrate_member (variant a, is_click indicator) refits on expert35 + the 28 user PA clicks (user labels, shift -1.36).
+  calib/<tree>/<chain>/<member>.json : per-member calibrator params = the stored FL/MT params of the stored tree + the PA model that
+      indicator calibrator calibrate_member (variant a, is_click indicator) refits on expert35 + the 28 user PA clicks (user labels, shift -1.36).
       chain g1 = true-geometry-first (R on the test rows), chain B0 = same without R (used only for the survival factor).
-  g6c.json   : Sigma, tau2 of the G6C PA-FL joint correction (75 half-A expert images, stored nested tables; s37 load_experts/fit_params).
+  g6c.json   : Sigma, tau2 of the G6C PA-FL joint correction (75 half-A expert images, stored nested tables).
   pext.json  : k* of the PEXT top-up = mean of the expert35 / NeuAge-A raw FL slopes (r34_topup.py KSTAR).
-  ocr_proto.npz : the 10 word templates of the muscle-tag reader (runs/audit68/ocr68.py PROTO, cut once from 10 named exemplar images).
-      (2026-11-27: ocr_proto.npz is no longer shipped, because it held pixel crops of competition test images. It is replaced by
+  ocr_proto.npz : the 10 word templates of the muscle-tag reader (cut once from 10 named exemplar images).
+      (ocr_proto.npz is no longer shipped, because it held pixel crops of competition test images. It is replaced by
       params/ocr_proto.json = image sha256 + ROI + crop box + template sha256, written by offline/ocr_proto_boxes.py; tags.py cuts
       the same templates at run time from the attached test folder. Section 4 below is kept as the record of how they were first cut.)
 Run from the repo root:  python code/final/offline/freeze_params.py"""

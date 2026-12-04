@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import sys, time
-print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "s13 check v7: OCR templates + Siemens preset median rebuilt at run time, --cache default, run_all.sh", flush=True)
+print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "OCR templates + Siemens preset median rebuilt at run time, --cache default, run_all.sh", flush=True)
 """Private Kaggle CPU kernel, internet off, inputs: this package (dataset version with ocr_proto.json v2, no ocr_proto.npz), the
-competition data and the public partner dataset. No pip install, no weights, nothing downloaded.
+competition data and the public-solution dataset. No pip install, no weights, nothing downloaded.
 Checks:
  0. the code / params files equal the audited full sha256 values (AUDITED below);
  1. every file of SHA256SUMS.txt matches; the package holds no ocr_proto.npz and no image file; no JSON file holds a pixel-like array
@@ -48,14 +48,14 @@ def check(n, ok, d=""):
     pd.DataFrame(rows).to_csv(OUT + "/results.csv", index=False, lineterminator="\n")
 # 0. audited hashes
 AUDITED = {
-    "code/final/tags.py": "fd77979c443e6fd572ba96f4f8b7a2d73fa3b8634bfec484a63a9bffd0a21613",
-    "code/final/build_final.py": "7b55ddd12b8515508cdef87eba060d23082705f38d4dc67dec48cdffe645b04f",
-    "code/final/blend_public.py": "76d57ee3a0fb446d4087a726dc3c9124938354ed0692a3a37006ff1547d02d63",
-    "code/final/lib_chain.py": "b3deec267debc7661d857644f8aa29da3d373c566ae569f05dd2f0b9565035e6",
-    "code/final/ruler.py": "7a615da007ce21f12e5e5f8e55a19293621eb283767ff2e3e11fb00f33f7fc28",
-    "code/final/members.py": "b5a09fddd3585cd2e958cfd2eb6bf507871b3ddc12d1c9033eed50272693cbf6",
-    "code/final/measure40.py": "f93a7f4350fcb04e901f7a2049d717eba46885c9722d1e307872ce1feb85a7ab",
-    "run_all.sh": "ad1f20abe23f0b7c48e54eabcbbf11eeb997fe4862038b28160548e834efc4d5",
+    "code/final/tags.py": "b8c00f80ba262e83ad57a02de9b25dcd57db11e0cf87473d22be3b42d935675b",
+    "code/final/build_final.py": "c8de07fdd7c1d4398855771788794b3d74b8a07a7cbc8e778db40f0c2440cf63",
+    "code/final/blend_public.py": "5815f64d58bbba3f815ddc68973812adad25b580a1927c32e6b705174e1f9096",
+    "code/final/lib_chain.py": "b054552a4aa568d3a68624c82a02255a3569862778cefae923135b292bfd7d46",
+    "code/final/ruler.py": "4b13a59b7ea52926b7641f204999dbce98d96d51ec49371b25dae015896f37ff",
+    "code/final/members.py": "cfa383e5c0e4205377d94e366d3444c755762beeb9509f595518f3776faf79ca",
+    "code/final/measure40.py": "6c0873b4260ced0999e5cb8fd3c31ef295232d2d7a4b0b64ce6fb8c89c6fc685",
+    "run_all.sh": "8380e3ae08164dd828df6e60fd50f2f3d329915dc0386ea69c16cca5a8e488e7",
     "code/final/params/ocr_proto.json": "b2b8736048f059a41750e7509b541fbb179a1029b7786f66d40313c335b0ff56",
     "code/final/params/anchors.json": "92a790e360e3e31c6bb3f209da0c9c13ed9434e1adeb227f340fb2ced0b8c9e1",
 }

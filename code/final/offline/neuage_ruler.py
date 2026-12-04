@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """OFFLINE (R2b refit). Ruler table of the NeuAge clean images (UMUD OSF NeuAge set, CC-BY-4.0) in the measure40 ruler format, rebuilt
-because runs/seg/neuage_cpu/ruler_neuage_fixroi.csv is lost. Reconstruction, each item with its source:
+because the original table (ruler_neuage_fixroi.csv) is lost. Reconstruction, each item with its source:
   px_per_mm   = extract.read_scale(clean) px/cm / 10 (code/neuage/extract.py process_arrays: ppm; the old ruler took ppm from that run's pairs.csv;
-                FAILURE_MODES X21: half-A JSON ppm == fixroi ppm);
+                half-A JSON ppm == fixroi ppm);
   roi_l/roi_r = code/measure/eval_06c.py fix_neuage_ruler (copied below): longest run (> 40 px, gaps <= 3) of columns with mean > 6 in rows 140-600
                 of the grey image; roi_l = first, roi_r = last column of that run;
-  roi_t/roi_b = rows y0 / y1 of extract.field_rect(clean) (the old ruler's top / bottom; FAILURE_MODES E6: its ROI was wrong only by a
+  roi_t/roi_b = rows y0 / y1 of extract.field_rect(clean) (the old ruler's top / bottom; its ROI was wrong only by a
                 horizontal shift of 200 / 400 px = the annotation canvas offset, so its rows are taken from the field rectangle) -
                 INFERRED, not recorded; --tb-plus1 writes y1 + 1 (exclusive end) for the sensitivity run;
   layout      = "neuage" (measure40 uses the layout only for fallback values).

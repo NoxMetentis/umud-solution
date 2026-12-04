@@ -2,7 +2,7 @@ import sys, time  # noqa: E401
 if __name__ == "__main__":
     print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "infer.py", flush=True)
 
-"""infer.py (brief 05a): paint the test set with the trained apo/fasc U-Nets (hflip TTA) at the ORIGINAL image size.
+"""infer.py: paint the test set with the trained apo/fasc U-Nets (hflip TTA) at the ORIGINAL image size.
 
 Outputs under --out:
   maps/<image_id>_apo.png, maps/<image_id>_fasc.png   uint8 = round(probability * 255), original W x H, mode L
@@ -12,7 +12,7 @@ Outputs under --out:
   format), val_dice.csv (Dice at original resolution, threshold 0.5)
   results.csv   model, epochs, val_dice, train_s, infer_s  (val_dice = best val Dice from training, train-scale)
 
-Round 2 (brief 06b): `--weights-subdir V` reads <weights-dir>/V/<task>_best.pt and train_<task>_V.json and writes maps_V/,
+Round 2: `--weights-subdir V` reads <weights-dir>/V/<task>_best.pt and train_<task>_V.json and writes maps_V/,
 maps_val_V/, results_V.csv instead. The model (encoder, stem skip) and the input size come ONLY from the checkpoint (an
 explicit --size still overrides the size). The val sample is skipped cleanly when --n-val 0 or no <clean-dir>/<task>/index.csv
 exists; a missing train json gives a nan row instead of a crash.
@@ -57,7 +57,7 @@ def main():
     ap.add_argument("--no-amp", action="store_true")
     ap.add_argument("--hb-interval", type=float, default=30.0)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--weights-subdir", default="", help="06b variant name: weights/<v>/, maps_<v>/, results_<v>.csv")
+    ap.add_argument("--weights-subdir", default="", help="variant name: weights/<v>/, maps_<v>/, results_<v>.csv")
     a = ap.parse_args()
     v = a.weights_subdir
     assert v == "" or all(ch.isalnum() or ch in "_-" for ch in v), "bad --weights-subdir"

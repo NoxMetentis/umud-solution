@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """OFFLINE (R2 refit, not on the prediction path). Refits the PA part of the 50 member calibrators of code/final/params/calib/
-(T_off/g1, T_off/B0, T_F/g1, T_F/B0: calib_07ad variant a, is_click indicator; T_off/g1f0: the same with the indicator forced to 0)
+(T_off/g1, T_off/B0, T_F/g1, T_F/B0: the indicator calibrator variant a, is_click indicator; T_off/g1f0: the same with the indicator forced to 0)
 from: the 10 members measured on the 35 expert benchmark images (expert35 member cache made by members.build_cache from maps painted
 on this CPU), the package member results on the 28 user-clicked test images (build_final work/stage), labels/expert35_clean.v001.csv and
 labels/user_test_paclick.v001.csv (shift -1.36). FL and MT parts are kept as stored (copied unchanged into the refit files).
-Fitter: fitlib/calibrate.py (verbatim copy of code/measure/calibrate.py) + the block below = code/measure/calib_07ad.py lines 60-165
-verbatim (sha256 of that file ee687d4f...). calibrate_member below re-writes calib_07ad.calibrate_member for in-memory frames:
-same pools, same transforms (g1_07w.tr_feats / tr_pa_fl = the lib_chain copies), the var_<m>_<set> run folders replaced by
+Fitter: fitlib/calibrate.py (verbatim copy of our earlier calibrate.py) + the block below = the indicator-calibrator fitter of our earlier code
+(verbatim). calibrate_member below re-writes its calibrate_member for in-memory frames:
+same pools, same transforms (tr_feats / tr_pa_fl = the lib_chain copies), the var_<m>_<set> run folders replaced by
 apply_tricks(load_set(run), tex, 0.5) with the %.4f write / read of tricks.write_variant_run.
 Also refits the expert35 half of PEXT k* (freeze_params.py section 3) from the expert35 FL end reads.
   python refit_pa.py --stage <build_final work/stage> --manifest <build_final work/manifest.csv> --e35-cache <expert35 member cache>
@@ -23,7 +23,7 @@ VARIANT = "off"
 FORCE0 = False
 _ORIG_APPLY = C.apply_model
 _ORIG_FIT = C.fit_model
-# ---------------------------------------------------------------- code/measure/calib_07ad.py lines 60-165 (verbatim)
+# ---------------------------------------------------------------- indicator-calibrator fitter of our earlier code (verbatim)
 def _ind(df):
     return df["is_click"].to_numpy(float) if "is_click" in df.columns else np.zeros(len(df))
 
@@ -170,7 +170,7 @@ def var_frame(root, tree, name):
 
 
 def calibrate_member(name, tree, rmap, e35, stage, keys, stored):
-    """calib_07ad.calibrate_member, fitting side, in memory"""
+    """indicator calibrator calibrate_member, fitting side, in memory"""
     fe = var_frame(e35, tree, name)
     ft = LC.tr_feats(var_frame(stage, tree, name), rmap)
     ck = keys["user_test_paclick"].copy()

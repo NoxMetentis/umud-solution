@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""OFFLINE. Reconstruction (2026-11-27) of the lost step that made the fascicle maps of the submitted member cache ("r2_test_v23"):
+"""OFFLINE. Reconstruction of the lost step that made the fascicle maps of the submitted member cache ("r2_test_v23"):
 the per-pixel rounded mean of the two round-2 fascicle maps v2 and v3,
 
     fasc = rint((v2.astype(float32) + v3.astype(float32)) / 2).astype(uint8)          (numpy rint: round half to even)
 
-the same rule as members.paint (Stage B) and as the check Q19b of our 06l end-to-end test, which compared it with the real
+the same rule as members.paint (Stage B) and as the matching check of our end-to-end test, which compared it with the real
 r2_test_v23 maps (the floor variant was rejected there). The aponeurosis map is the round-1 map, copied byte for byte.
 
   python code/final/offline/average_v23.py --apo <dir with <id>_apo.png> --v2 <dir with <id>_fasc.png> --v3 <dir with <id>_fasc.png> --out <maps dir>

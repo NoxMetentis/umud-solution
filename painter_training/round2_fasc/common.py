@@ -1,6 +1,6 @@
-"""Shared helpers for code/seg (brief 05a). Imported AFTER the entry script has printed BOOT.
+"""Shared helpers for the segmentation scripts. Imported AFTER the entry script has printed BOOT.
 
-Pixel-centre convention (documented, tested by run_smoke.py checks S8):
+Pixel-centre convention (documented, tested by pixel-centre checks of the original job bundle):
   every resize is F.interpolate(mode="bilinear", align_corners=False): pixel i of an N-pixel axis has its centre at i + 0.5,
   and a resize N -> M maps centre (i + 0.5) to (i + 0.5) * M / N. Padding is only added at the right/bottom, so no
   coordinate offset is introduced. Prediction maps are cropped to the valid area and resized back to the ORIGINAL size
@@ -237,7 +237,7 @@ def _conv_bn_relu(cin, cout, stride=1):
 
 
 class StemSkipUnet(torch.nn.Module):
-    """Brief 06b V2: smp U-Net + a small full-resolution conv stem. The stem's 1/1 features (C1 ch) and 1/2 features (C2 ch) are
+    """V2: smp U-Net + a small full-resolution conv stem. The stem's 1/1 features (C1 ch) and 1/2 features (C2 ch) are
     concatenated into the skip of the last two decoder blocks (1/4 -> 1/2 and 1/2 -> 1/1). Works whether the encoder's own 1/2
     feature has 0 channels (ConvNeXt: first feature at 1/4) or not (EfficientNet). The last two decoder blocks are rebuilt with
     the wider skip (random init); everything else is the stock smp U-Net."""
@@ -284,7 +284,7 @@ def build_model(encoder, weights, stem_skip=False):
         if w is not None:
             raise PretrainedError("could not build %s with weights=%s: %s: %s" % (encoder, w, type(e).__name__, e))
         raise
-    log("ENCODER_WEIGHTS %s %s" % (encoder, ("%s loaded" % w) if w else "NONE (random init, smoke only)"))
+    log("ENCODER_WEIGHTS %s %s" % (encoder, ("%s loaded" % w) if w else "NONE (no pretrained encoder weights; parameters come from the checkpoint loaded next, if any)"))
     if stem_skip:
         m = StemSkipUnet(m)
         log("STEM_SKIP on: full-res + 1/2 conv stem concatenated into the last two decoder blocks")

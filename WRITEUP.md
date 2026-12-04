@@ -145,7 +145,7 @@ python code/final/build_final.py --images <FOLDER> --out out/ours.csv --weights 
 ```
 For test images this gives the CPU class of file (0.0055 su from the submitted half; `KNOWN_LIMITS.md` section 3), not the exact bytes. Use `--frozen-anchors` for small batches.
 Without `--weights` the code reads `member_cache/` (the submitted run's per-image results, keyed by file content): that is the exact reproduction of `run_all.sh`.
-A folder of only new images and no chain: the `blend_public.py` command of the README without `--chain-config` returns our half alone for every row. The README command needs a GPU for the orientation stage, or `UMUD_ORIENT_CPU=1`; an image from a scanner layout outside the six of the test set gets our row alone (`not_rebuilt`); expect results at the rebuild level, not at the submitted level (`KNOWN_LIMITS.md` section 2).
+A folder of only new images and no chain: the `blend_public.py` command of the README without `--chain-config` returns our half alone for every row. The README command sets `UMUD_ORIENT_CPU=1` (orientation stage on the CPU, float32); without it the orientation stage needs a CUDA GPU; an image from a scanner layout outside the six of the test set gets our row alone (`not_rebuilt`); expect results at the rebuild level, not at the submitted level (`KNOWN_LIMITS.md` section 2).
 
 **Training from scratch** (rented GPU, Docker image `pytorch/pytorch:2.11.0-cuda12.8-cudnn9-runtime`, Kaggle token for the competition download):
 ```

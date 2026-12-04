@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Spike check for stages P1 (layout), P5 (build) and P6 (rows back to the input names) of the partner chain (GPL-3.0-only).
+"""Spike check for stages P1 (layout), P5 (build) and P6 (rows back to the input names) of the public-solution chain (GPL-3.0-only).
 
 What it does (CPU, no GPU, no network):
   1. stage the image folder under content-canonical names (stage_images.py);
-  2. copy the partner repository (read-only source) to a work folder; copy the per-image caches of ONE retrained run
+  2. copy the public-solution repository (read-only source) to a work folder; copy the per-image caches of ONE retrained run
      (measure-stage output) and the muscle table, re-keyed from the published image names to the staged names
      (this re-keying exists only because the caches were measured on the 309 test images under their published names;
      in the real chain the measure stage runs on the staged names and nothing is re-keyed);
@@ -79,7 +79,7 @@ def su(a: pd.DataFrame, b: pd.DataFrame) -> float:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ds", required=True, help="partner repository (read-only, e.g. runs/rebuild/s10_partner/ds)")
+    ap.add_argument("--ds", required=True, help="public-solution repository (read-only)")
     ap.add_argument("--work", required=True)
     ap.add_argument("--images", required=True, help="folder with the images (any names)")
     ap.add_argument("--published-images", required=True, help="the folder with the published names (for the cache re-key)")

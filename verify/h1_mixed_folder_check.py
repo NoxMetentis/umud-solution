@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 # SPDX-License-Identifier: GPL-3.0-only
-"""Check of the partner-half source switch (condition C5 of the H1 audit; GPL-3.0-only, own code).
+"""Check of the public-solution-half source switch (condition C5; GPL-3.0-only, own code).
 
-Question: with `blend_public.py --partner-source auto` (default), do the 309 competition test images get the published partner
+Question: with `blend_public.py --partner-source auto` (default), do the 309 competition test images get the published public solution
 rows (and so the submitted file) when the folder is renamed, shuffled and mixed with images that are NOT test images?
 
   python verify/h1_mixed_folder_check.py --test <309 test images> --extra <folder with >= 3 other images> \
-      --pub <partner dataset root> --out <work dir> [--chain-config chain.json] [--rebuilt-rows <csv>] [--expect-exact]
+      --pub <public-solution dataset root> --out <work dir> [--chain-config chain.json] [--rebuilt-rows <csv>] [--expect-exact]
 
 What it does (nothing is printed per image value; images are only linked or copied inside --out, never into the package):
   K0  control: the 309 test images alone, original names, default options  -> blend CSV; with --expect-exact it must equal
@@ -17,7 +17,7 @@ What it does (nothing is printed per image value; images are only linked or copi
       per-row source = 309 published_table + N not_rebuilt; counts line printed.
   K3  MIX with --partner-rows (synthetic rows for the extra images, labelled as such): extras = rebuilt, the 309 rows still equal K0.
   K4  (only with --chain-config) MIX with the real rebuilt chain: extras = rebuilt, the 309 rows still equal K0.
-  K4b (only with --chain-config and --extra-unknown <folder>) the same mix plus images of a scanner layout outside the six the partner
+  K4b (only with --chain-config and --extra-unknown <folder>) the same mix plus images of a scanner layout outside the six the public solution
       pipeline accepts: without --new-image-fallback the run is REFUSED (a check that can fail); with it the unknown-layout images are
       exactly the `not_rebuilt` rows, the allowed extras are `rebuilt`, the 309 rows still equal K0.
   K5  (only with --rebuilt-rows <csv in original names, e.g. a stored rebuilt final_A>) --partner-source rebuilt on the 309 originals:
@@ -27,11 +27,11 @@ What it does (nothing is printed per image value; images are only linked or copi
       real build_final.py), the new images from a rows file (synthetic here); the combined half for the 309 files equals 95beabc6
       by content, and the 309 blended rows equal K0 byte for byte. Also: new images without --ours-weights / --ours-new-rows are REFUSED.
   K9  (only with --chain-config and --weights-dir <painter weights>) the complete mixed run: our half for the new images from the
-      weights (two runs), the partner half from the real chain; the 309 rows equal K0 byte for byte, the new rows are finite.
-  K6  pin check: a copy of the partner dataset with one byte of its published table changed -> REFUSED (a check that can fail).
+      weights (two runs), the public-solution half from the real chain; the 309 rows equal K0 byte for byte, the new rows are finite.
+  K6  pin check: a copy of the public-solution dataset with one byte of its published table changed -> REFUSED (a check that can fail).
   K7  every output row of K2/K3 carries a source; result.json["partner_source"] has the counts and the per-row column.
 Our half for this check = reference_outputs/PB_CLEAN_T1088undo.csv (95beabc6) for the 309 rows, renamed; for the extra images a synthetic row
-(median of the 309 rows). Only the partner half and the blend are tested here, not our own chain.
+(median of the 309 rows). Only the public-solution half and the blend are tested here, not our own chain.
 Exit code 0 only if every check passes.
 """
 import argparse
@@ -163,7 +163,7 @@ def main():
         ex_name[n] = f
         link(os.path.join(A.extra, f), os.path.join(mix, n))
     fz = json.load(open(os.path.join(A.fuzz, "fuzz_expect.json"), encoding="utf-8")) if A.fuzz else dict(rebuilt=[], not_rebuilt=[])
-    for n in fz["rebuilt"]:       # fuzz files that must get a rebuilt partner row (comma name, unicode name, duplicate content): original names kept
+    for n in fz["rebuilt"]:       # fuzz files that must get a rebuilt public-solution row (comma name, unicode name, duplicate content): original names kept
         ex_name[n] = n
         link(os.path.join(A.fuzz, n), os.path.join(mix, n))
     mix_files = sorted(os.listdir(mix))
@@ -171,7 +171,7 @@ def main():
     med = ours0[COLS].median()
     om = {n: ours0.loc[o, COLS].astype(float) for n, o in new_name.items()}
     for n in ex_name:
-        om[n] = med        # synthetic row for an extra image (this check tests the partner half and the blend, not our half)
+        om[n] = med        # synthetic row for an extra image (this check tests the public-solution half and the blend, not our half)
     ours_mix = pd.DataFrame(om).T.loc[mix_files][COLS]
     ours_mix.index.name = "image_id"
     ours_mix_p = os.path.join(out, "ours_mix.csv")
@@ -254,7 +254,7 @@ def main():
             n = "odd_%d%s" % (k, os.path.splitext(f)[1].lower())
             unk_name[n] = f
             link(os.path.join(A.extra_unknown, f), os.path.join(mix2, n))
-        for n in fz["not_rebuilt"]:       # fuzz files with no partner row (no_scale Siemens, zero-byte file): original names kept
+        for n in fz["not_rebuilt"]:       # fuzz files with no public-solution row (no_scale Siemens, zero-byte file): original names kept
             unk_name[n] = n
             link(os.path.join(A.fuzz, n), os.path.join(mix2, n))
         mix2_files = sorted(os.listdir(mix2))
@@ -338,7 +338,7 @@ def main():
             b9 = read_blend(os.path.join(k9, "BLEND50.csv"))
             ps = json.load(open(os.path.join(k9, "result.json")))["partner_source"]
             check("K9 the new rows are finite and rebuilt", bool(np.isfinite(b9.loc[list(ex_name), COLS].to_numpy(float)).all()) and all(ps["per_row"][n] == "rebuilt" for n in ex_name), ps["counts"])
-        # K9b: the same with the unknown-layout images and the fuzz files that get no partner row (the E4 crash class: no_scale Siemens, zero-byte file)
+        # K9b: the same with the unknown-layout images and the fuzz files that get no public-solution row (no_scale Siemens, zero-byte file)
         if A.extra_unknown:
             k9b = os.path.join(out, "K9b")
             rc, txt = run_blend("K9b", mix2, None, k9b, ["--ours-build", "--ours-weights", os.path.abspath(A.weights_dir), "--chain-config", os.path.abspath(A.chain_config), "--new-image-fallback"], A.pub, env)

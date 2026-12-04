@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""DSB-style residual calibration of the measured PA / FL / MT (brief 06e). CPU only, numpy + pandas.
+"""DSB-style residual calibration of the measured PA / FL / MT. CPU only, numpy + pandas.
 
-  python code/measure/calibrate.py cv    [--out runs/measure/06e_calib] [--click-shift -1.36]
-  python code/measure/calibrate.py cv    ... [--extra-pa-keys user_test_hard_paclick] [--click-shift-by-key paclick=-1.36,test_hard=-2.5]   (06g)
+  python calibrate.py cv    [--out <dir>] [--click-shift -1.36]
+  python calibrate.py cv    ... [--extra-pa-keys user_test_hard_paclick] [--click-shift-by-key paclick=-1.36,test_hard=-2.5]
   python code/measure/calibrate.py apply --params <params.json> --pred-dir <measure run dir> --out-csv <file> [--force-cand 0]
 
 Candidates per target: 0 none | 1 global additive offset | 2 global ratio | 3 ridge on <= 3 features (greedy forward selection by
@@ -10,7 +10,7 @@ leave-one-out inside the training fold) | 4 depth-2 boosted trees (<= 50 trees, 
 Models 3/4 learn the residual: PA additively (y - p), FL/MT as log ratio (log(y / p)).
 CV = leave-one-GROUP-out (group = image / subject / video group). Selection: start at 0; candidates in order 1..4; a candidate is
 accepted only if its paired cluster-bootstrap CI of the OOF |error| difference against the currently accepted one excludes 0
-(gain). Everything is pure numpy so the fitted params live in JSON (no pickles). Failure modes: FAILURE_MODES.md section G.
+(gain). Everything is pure numpy so the fitted params live in JSON (no pickles).
 """
 import argparse
 import datetime
@@ -35,7 +35,7 @@ MODE = {"pa_deg": "add", "fl_mm": "log", "mt_mm": "log"}
 FEATURES = ["pa", "fl", "mt", "ratio", "ext", "pa_sd", "fl_sd", "n_used", "ppm", "h_mm"]
 RANGES = {"pa_deg": (3.0, 45.0), "fl_mm": (20.0, 250.0), "mt_mm": (5.0, 60.0)}
 CAND_NAMES = ["none", "offset", "ratio", "ridge<=3feat", "gbm-d2"]
-CLICK_SHIFT = -1.36           # user PA clicks vs 7 experts (STATUS 2026-10-14)
+CLICK_SHIFT = -1.36           # user PA clicks vs 7 experts
 RIDGE_ALPHA = 10.0
 GBM_TREES, GBM_LR, GBM_LEAF, GBM_DEPTH = 50, 0.05, 8, 2
 BOOT_B, BOOT_SEED = 2000, 20261016
@@ -83,7 +83,7 @@ def load_set(run_dir):
     return df[["image_id", *FEATURES]]
 
 
-EXTRA_SET = {"user_test_hard_paclick": "test_hard"}      # 06g: extra clicked-PA keys (test images) -> pool set label
+EXTRA_SET = {"user_test_hard_paclick": "test_hard"}      # extra clicked-PA keys (test images) -> pool set label
 
 
 def split_key_spec(spec):
@@ -96,7 +96,7 @@ def load_keys(extra=(), target_rater=None):
     keys = {}
     for name in ("expert35_clean", "neuage", "user_test_paclick", "user_test"):
         keys[name], _ = ak.load_key(name)
-    if target_rater:              # 06h: the expert35 pool/home key = ONE rater's own columns (other pools unchanged; they are not Rk-style)
+    if target_rater:              # the expert35 pool/home key = ONE rater's own columns (other pools unchanged; they are not Rk-style)
         import rater as _rater
         keys["expert35_clean"] = _rater.rater_key(target_rater)
     for spec in extra:
@@ -126,7 +126,7 @@ def _pool_rows(feats, key, target, set_name, shift=0.0):
 
 def build_pools(feats, keys, click_shift=CLICK_SHIFT, extra=(), shift_by_key=None):
     """Per-target pools. PA: expert35 + user clicks (shifted). FL: expert35 + NeuAge. MT: expert35 + NeuAge + user_test.
-    06g: `extra` = names of further clicked-PA keys on test images (set label EXTRA_SET[name]); every PA click set has its own shift:
+    `extra` = names of further clicked-PA keys on test images (set label EXTRA_SET[name]); every PA click set has its own shift:
     shift_by_key[set label] (default: `click_shift` for every set). Defaults (no extra) = the old pools."""
     sh = dict(shift_by_key or {})
     pools = {}
@@ -565,14 +565,14 @@ def cmd_cv(a):
     tag = f"shift{a.click_shift:+.2f}".replace("+", "p").replace("-", "m")
     extra = [e.strip() for e in (a.extra_pa_keys or "").split(",") if e.strip()]
     sbk = parse_shift_by_key(a.click_shift_by_key)
-    if extra or sbk:                  # 06g: tag the outputs so they never overwrite a default run
+    if extra or sbk:                  # tag the outputs so they never overwrite a default run
         tag += "_x" + "-".join(split_key_spec(e)[0] for e in extra) + "_" + "_".join(
             f"{k}{v:+.2f}".replace("+", "p").replace("-", "m") for k, v in sorted(sbk.items()))
-    if a.runs:                    # 06f: evaluate other prediction dirs (default None = unchanged behaviour)
+    if a.runs:                    # evaluate other prediction dirs (default None = unchanged behaviour)
         for kv in a.runs.split(","):
             k, v = kv.split("=")
             RUNS[k.strip()] = v.strip()
-    if a.target_rater:                # 06h: tag the outputs so they never overwrite a default run
+    if a.target_rater:                # tag the outputs so they never overwrite a default run
         tag += "_" + a.target_rater
     feats, keys, pools, analyses = run_cv(a.click_shift, extra, sbk, a.target_rater)
     home = home_table(feats, keys, analyses)
@@ -618,10 +618,10 @@ def main(argv=None):
     c = sub.add_parser("cv")
     c.add_argument("--out", default="runs/measure/06e_calib")
     c.add_argument("--click-shift", type=float, default=CLICK_SHIFT)
-    c.add_argument("--runs", default=None, help="override prediction dirs: expert35=DIR,neuage=DIR,test=DIR (06f)")
-    c.add_argument("--extra-pa-keys", default=None, help="06g: comma list of extra clicked-PA keys on test images, e.g. user_test_hard_paclick[@N]")
-    c.add_argument("--click-shift-by-key", default=None, help="06g: per-set click shifts, e.g. paclick=-1.36,test_hard=-2.5")
-    c.add_argument("--target-rater", default=None, help="06h: expert35 pool target = this rater's own values (R1..R7) instead of the 7-mean")
+    c.add_argument("--runs", default=None, help="override prediction dirs: expert35=DIR,neuage=DIR,test=DIR ")
+    c.add_argument("--extra-pa-keys", default=None, help="comma list of extra clicked-PA keys on test images, e.g. user_test_hard_paclick[@N]")
+    c.add_argument("--click-shift-by-key", default=None, help="per-set click shifts, e.g. paclick=-1.36,test_hard=-2.5")
+    c.add_argument("--target-rater", default=None, help="expert35 pool target = this rater's own values (R1..R7) instead of the 7-mean")
     c.set_defaults(fn=cmd_cv)
     p = sub.add_parser("apply")
     p.add_argument("--params", required=True)

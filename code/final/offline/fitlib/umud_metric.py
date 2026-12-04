@@ -1,10 +1,10 @@
 """UMUD official metric (verbatim copy) + our fast, exact bootstrap helpers.
 
-The block between BEGIN and END VERBATIM markers is cell 0 of notes/research/raw/k_umud-score/umud-score.ipynb, unchanged.
+The block between BEGIN and END VERBATIM markers is cell 0 of the host's umud-score.ipynb, unchanged.
 Do not edit it. run_e2e.py re-extracts the notebook cell and compares it with this block character by character.
 """
 # ==== BEGIN VERBATIM COPY of official metric cell ================================================
-# source file : notes/research/raw/k_umud-score/umud-score.ipynb  (cells[0].source joined)
+# source file : umud-score.ipynb  (cells[0].source joined)
 # notebook sha256 : 3873f613d55be3eee82229d661dd2c06c1d3c962ff63a1ec45b0a97b29cf061f
 # cell text sha256: a19d43aad41c0202c6040144902cea176186d8aaa3f20da59e1195bdea4e4a3c   (utf-8, ends with a single newline)
 import numpy as np
@@ -390,7 +390,7 @@ def paired_verdict(diff: np.ndarray) -> dict:
 
     Also returns the bootstrap standard error of the difference and mdd90 = (z_.975 + z_.90) * se: the smallest true gain
     that this comparison (these images, this error correlation between the two predictions) would call REAL GAIN in ~90% of
-    repeats. It is data-driven, so it does not depend on an assumed error correlation (audit 03)."""
+    repeats. It is data-driven, so it does not depend on an assumed error correlation."""
     lo, hi = ci95(diff)
     se = float(np.std(diff, ddof=1)) if len(diff) > 1 else float("nan")
     return {"ci_lo": lo, "ci_hi": hi, "p_improve": float(np.mean(diff < 0)), "se": se, "mdd90": (Z_975 + Z_90) * se,

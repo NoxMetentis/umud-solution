@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Stand-alone orientation-field inference for the partner chain (GPL-3.0-only, own code; GPU needed to run).
+"""Stand-alone orientation-field inference for the public-solution chain (GPL-3.0-only, own code; GPU needed to run).
 
 Their `kaggle/fasc_orient_v1/train.py` writes the orientation maps only at the end of `main()`, after it has trained
 five folds. For new images this adapter imports THEIR file as a module (read-only; its `main()` is not called) and

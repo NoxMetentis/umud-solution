@@ -1,7 +1,7 @@
 import sys, time
 print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "verify_kernel.py (UMUD winner package)", flush=True)
 """End-to-end check of submission_package on a Kaggle CPU kernel, built only from the package contents.
-Inputs (Kaggle): this package as a dataset, the competition data, the public partner dataset
+Inputs (Kaggle): this package as a dataset, the competition data, the public-solution dataset
 shivateja005/umud-solution-code-and-measurements, and (RAW=1 only) the painter weights dataset.
   RAW=0 (internet off): Stage A from the shipped member cache, blend, renamed+shuffled copy, option checks, environment dump.
   RAW=1 (internet on, pip installs smp 0.5.0 + timm 1.0.26): the same, plus Stage B from raw images with the weights, and the

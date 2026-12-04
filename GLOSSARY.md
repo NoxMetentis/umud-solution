@@ -51,5 +51,3 @@ Every short name used in this repository, defined once.
 | k = 2, k = 5 | Number of fascicle checkpoints averaged. The shipped retrain is k = 5, plus 2 averaged aponeurosis and 3 averaged orientation retrains. A late leaderboard score exists only for the earlier k = 2 retrain. |
 | reference cache | `partner_rebuild/kernel/generated/umud-chain-code-v1/refcache/`: fixed context of the 309 test images for the rebuilt chain. It never gives an output row for a test image. |
 | `not_rebuilt` | A row for which the public-solution half is missing, so the row is our half alone (`--new-image-fallback`). |
-
-Code comments name internal work steps ("brief NN", "researchNN"); they are labels of our working log and carry no meaning for running the code.

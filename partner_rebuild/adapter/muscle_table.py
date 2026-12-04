@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Muscle table for the partner chain, OCR rule only (GPL-3.0-only, own code; needs Tesseract 5 to read images).
+"""Muscle table for the public-solution chain, OCR rule only (GPL-3.0-only, own code; needs Tesseract 5 to read images).
 
 Their table (`scripts/read_muscle_labels.py`, `cmd_infer`) fills images without a confident OCR read by three more rules:
   2. `block_unanimous`: a run of consecutive FILE NUMBERS of one scanner whose OCR labels agree (>= 95 %, n >= 10),
@@ -85,7 +85,7 @@ def read_images(partner_src: str, images: Path) -> pd.DataFrame:
             r.update(layout=lay, **ml.panel_metadata(words, lay))
         except Exception as e:          # noqa: BLE001  one unreadable / un-OCR-able image must not stop the chain
             # no reading = the same row as an image whose label is not found (muscle unknown, method "no_label_found"; the
-            # partner pipeline never trusts such a row and uses its scanner-group default): declared in result.json "ocr_failed"
+            # public-solution pipeline never trusts such a row and uses its scanner-group default): declared in result.json "ocr_failed"
             OCR_FAILED.append(dict(file=p.name, error=f"{type(e).__name__}: {str(e)[:120]}"))
             r = dict(muscle="unknown", side="unknown", confidence=0.0, method="ocr:none", raw="", preset="", ambiguous=False,
                      layout="", support_VL=0.0, support_GM=0.0, support_RF=0.0)

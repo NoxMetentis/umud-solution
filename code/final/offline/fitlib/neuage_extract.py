@@ -1,6 +1,6 @@
-"""Brief 06a: read the experts' red drawings in the NeuAge annotated set.
+"""Read the experts' red drawings in the NeuAge annotated set.
 
-Pipeline per annotated image (see code/neuage/FAILURE_MODES.md):
+Pipeline per annotated image:
   pair -> register (exact) -> ruler scale -> red mask (= pixels that differ from the padded clean image)
   -> two aponeurosis lines (Hough + TLS refine) -> fascicle tracks between them -> FL/PA/MT in mm.
 Anything that cannot be read raises Refuse; nothing is guessed.

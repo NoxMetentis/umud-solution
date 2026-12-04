@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Thin launcher for THEIR `umud.run` CLI (GPL-3.0-only, own code). Their files are not edited.
 
-    python umud_cli.py PARTNER_REPO/src  <their umud-run arguments>
+    python umud_cli.py PUBLIC_REPO/src  <their umud-run arguments>
 
 Two things are set before their code starts, both by environment / module attributes, never by editing a file:
 

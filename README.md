@@ -5,8 +5,9 @@ We finished rank 2 on the private leaderboard (private 0.23036). Our final file 
 Declarations and limits: [KNOWN_LIMITS.md](KNOWN_LIMITS.md); terms: [GLOSSARY.md](GLOSSARY.md). Paths and flags named `partner` (`partner_rebuild/`, `--partner-source`) refer to the public solution, not to a team member.
 
 ## 1. What you need
-- Software: Python 3.13, Linux with bash (the blend step imports `resource`), CPU is enough, Tesseract OCR 5 for new images (`apt-get install tesseract-ocr`).
+- Software: Python 3.13, Linux with bash (the blend step imports `resource`), CPU is enough, Tesseract OCR 5 for new images (`sudo apt-get install -y tesseract-ocr`).
   Install with `pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (versions: [ENVIRONMENT.md](ENVIRONMENT.md)). All commands run from the repository root.
+- The `kaggle` commands below need a Kaggle API token (`~/.kaggle/kaggle.json`); the competition download also needs the competition rules accepted on the Kaggle site.
 - Competition data (not included): `kaggle competitions download -c umud-challenge-muscle-architecture-in-ultrasound-data -p data/competition`, then `unzip -q data/competition/umud-challenge-muscle-architecture-in-ultrasound-data.zip -d data/competition` (this puts `test_images_v2/test_set_v2` where `chain.public.json` expects it). `<TEST>` below is the folder with the 309 test images (`test_set_v2`).
 - Public-solution dataset `<PUB>` (GPL-3.0; the folder that holds `configs/final_A.yaml`): `kaggle datasets download shivateja005/umud-solution-code-and-measurements -p data/umud-solution-code-and-measurements --unzip`. The code checks the sha256 of every file it reads from this dataset and stops if one differs.
 - Our weights (3.7 GB; only for new images): `kaggle datasets download avasgaire/umud-noxmetenis-weights -p weights --unzip`, then check them with `(cd weights && sha256sum -c SHA256SUMS.txt)` (the same list is in `partner_rebuild/weights_SHA256SUMS.txt`).
@@ -14,22 +15,24 @@ Declarations and limits: [KNOWN_LIMITS.md](KNOWN_LIMITS.md); terms: [GLOSSARY.md
 
 ## 2. Reproduce the submitted file
 ```
-bash run_all.sh <TEST> <PUB>          # about 2 minutes on a CPU; expected: PASS for 7d36ee86, 95beabc6, 802a698b (exit code 0)
+bash run_all.sh <TEST> <PUB>          # about 2 minutes on a CPU; expected: 3 PASS lines (7d36ee86, 95beabc6, 802a698b), exit code 0
 ```
 `802a698b` is the final file (`reference_outputs/BLEND50_clean.csv`). The public solution's build prints return code 3; that is their normal result.
-Outside the Kaggle CPU image one blend cell may differ by 0.0001. Compare by content:
-```
-python3 verify/compare_csv.py reference_outputs/BLEND50_clean.csv out/BLEND50.csv      # prints MATCH; add --images <FOLDER> for renamed or shuffled copies
-```
+Each output is checked against the submitted file by sha256. If the sha256 differs (renamed or shuffled images, or one blend cell off by 0.0001 on another machine), `run_all.sh` compares the values by image content with `verify/compare_csv.py` and prints PASS when they match.
 
 ## 3. Renamed, shuffled or new images
-Renamed or shuffled test images: the section 2 command, then `compare_csv.py --images <FOLDER>` (`run_all.sh` prints DIFF because `image_id` holds the new names).
-New images, or test images mixed with new ones (needs the weights and the competition data; set `UMUD_ORIENT_CPU=1` if you have no GPU):
+Renamed or shuffled test images: the section 2 command as it is.
+New images, or test images mixed with new ones (needs the weights and the competition data). `<FOLDER>` is any folder of images, for example the test images (renamed or not) plus new images:
 ```
-python3 code/final/blend_public.py --images <FOLDER> --ours-build --ours-weights weights/painter \
+mkdir mixed && cp <TEST>/* mixed/
+cp /path/to/new_images/* mixed/                     # <FOLDER> = mixed; new file names must differ from the test file names
+```
+```
+UMUD_ORIENT_CPU=1 python3 code/final/blend_public.py --images <FOLDER> --ours-build --ours-weights weights/painter \
     --public-repo <PUB> --w 0.5 --out out/BLEND50_new.csv --chain-config partner_rebuild/adapter/chain.public.json \
     --new-image-fallback --public-test-folder <TEST>
 ```
+`UMUD_ORIENT_CPU=1` runs the orientation stage on the CPU in float32 when torch finds no GPU, so the command works on any machine; with a CUDA build of torch the GPU is used and the variable has no effect (the pip line of section 1 installs the CPU build; for CUDA, e.g. `pip uninstall -y torch torchvision && pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu126`, or the wheel that matches your driver). The rows of the 309 test images are identical on both paths; rows of new images differ slightly (measured on 5 new images, RTX 3090 against CPU: largest difference 0.008 mm (FL), mean 0.0001 su).
 - Test images in the folder get the submitted rows (the public solution's published tables, found by file content). Every other image gets our own half plus the public-solution half rebuilt from pixels with our retrained networks; `partner_source_per_row.csv` names the source of each row.
 - `--new-image-fallback`: an image the chain cannot handle (unknown scanner layout) gets our row alone, listed as `not_rebuilt`; without the flag the run stops.
 - `--partner-source rebuilt`: forces the rebuilt chain on the test images too (0.052 su from the submitted blend; su = mean per-row distance in the competition metric's units, see GLOSSARY).

@@ -13,8 +13,10 @@ No PA / FL / MT label and no test image label was used in training.
 | `v3_fasc_best.pt` (97 MB) | 6a61b86dc2a3c71cbb7e276105063b7b84fd0743b8920663f890f8de14faa702 | round 2, variant v3 (same job) | `round2_fasc/` | same run |
 
 Each weight file in the weights dataset is byte-identical to the file of the same run (`provenance/round*/weights_sha256.txt`, copied from the
-run's own `SHA256SUMS.txt`; v2 is `weights/v2/fasc_best.pt`, v3 is `weights/v3/fasc_best.pt`). The two job folders are byte-identical
-copies of the job bundles the two runs used (hashes in each folder's `HASHES.txt`).
+run's own `SHA256SUMS.txt`; v2 is `weights/v2/fasc_best.pt`, v3 is `weights/v3/fasc_best.pt`). The two job folders are the job bundles the two runs used.
+After the runs, comments, docstrings, one log message (the `ENCODER_WEIGHTS` line of `common.py`), help and print texts, and one echo text in
+each `run_remote.sh` were edited; the code is otherwise identical (compared with `ast.dump`, docstrings removed). Each folder's `HASHES.txt` lists the hashes of the files as they were run; the hashes of the
+published files are in `SHA256SUMS.txt` at the repository root.
 The job bundles also held `vast_run.py`, the on-box runner of our private GPU-rental launcher (sha256 8d85751e..., identical in both rounds; it starts
 `run_remote.sh`, watches it and uploads the results). It is not published because it is not needed to train; `HASHES.txt` still lists its hash.
 

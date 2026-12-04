@@ -1,15 +1,15 @@
 import sys, time
 print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "gpu_rebuild_kernel.py (UMUD winner package)", flush=True)
 """Raw-image rebuild with the painter on a Kaggle GPU (T4) in float16 autocast, the arithmetic of the original maps
-(code/seg/infer.py). Inputs: this package as a dataset, the weights dataset, the competition data. Internet on (pip).
+(painter_training/round2_fasc/infer.py). Inputs: this package as a dataset, the weights dataset, the competition data. Internet on (pip).
 Outputs in /kaggle/working/out: PB_CLEAN_gpu.csv, PB_CLEAN_T1088undo_gpu.csv, member_cache_gpu.zip, results.csv, compare.csv.
 Compares against the cached-result files in reference_outputs/ (95beabc6) and the default run from the shipped cache (7d36ee86)."""
 import os, glob, subprocess, threading, shutil, hashlib, json
 T0 = time.time(); STAGE = {"s": "pip"}
-LIMIT_S = 115 * 60          # time guard (audit s11 N2): any child still running after 115 min is killed and the kernel stops
-EXPECT = {"members.py": "b5a09fddd3585cd2e958cfd2eb6bf507871b3ddc12d1c9033eed50272693cbf6",      # audited code (pin, audit s11 N1/N4)
-          "build_final.py": "bf252c92ddc2f9bfd71a5fb0bc70cc7f9d446897ca5e01d425bb97685ea9573e",
-          "seg_common.py": "533dc7ac7aac47ccab1f817ab855a61f30ee553a771cb9e6549c497fbc3071d6"}
+LIMIT_S = 115 * 60          # time guard: any child still running after 115 min is killed and the kernel stops
+EXPECT = {"members.py": "cfa383e5c0e4205377d94e366d3444c755762beeb9509f595518f3776faf79ca",      # audited code (pin)
+          "build_final.py": "c8de07fdd7c1d4398855771788794b3d74b8a07a7cbc8e778db40f0c2440cf63",
+          "seg_common.py": "849db4c6e49819150af7ac1e91100ab4f24a2773f9e439d33302dd1345693f6b"}
 
 
 def hb():

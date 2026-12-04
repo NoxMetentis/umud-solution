@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Generate the private Kaggle kernels of the partner chain and the private code dataset staging folder
+"""Generate the private Kaggle kernels of the public-solution chain and the private code dataset staging folder
 (GPL-3.0-only, own code). Nothing is pushed or uploaded by this script.
 
   python make_chain_kernel.py --refcache DIR --out DIR [--h1-mixed PACKAGE_DIR] [--cpu-linux PACKAGE_DIR]
 
 Writes  OUT/umud-chain-proof/{run.py,kernel-metadata.json}   (GPU kernel: chain proof T1-T3 for the final pick; every adapter file pinned by sha256)
-        OUT/umud-chain-h1/...                                 (GPU kernel E5b, with --h1-mixed: blend_public.py on a mixed folder with the real chain)
+        OUT/umud-chain-h1/...                                 (GPU kernel, with --h1-mixed: blend_public.py on a mixed folder with the real chain)
         OUT/umud-cpu-linux-check/...                          (CPU kernel, with --cpu-linux: the Linux check of the final package, no GPU)
         OUT/umud-chain-code-v1/                               (private dataset: adapter/*.py + refcache/ + pins/, no images, no labels)
         OUT/PINS.json                                         (sha256 of every file above, for AUDIT_final_REQUEST.md)
@@ -25,11 +25,11 @@ USER = "avasgaire"
 PARTNER_DS = "shivateja005/umud-solution-code-and-measurements"
 COMP = "umud-challenge-muscle-architecture-in-ultrasound-data"
 CODE_DS = f"{USER}/umud-chain-code-v1"
-PKG_DS = f"{USER}/umud-winner-package-v1"     # the final package dataset version is attached to the E5b and CPU kernels
-WEIGHTS_DS = f"{USER}/umud-final-weights-v1"  # our painter weights (private dataset), for our half on new images in E5b
+PKG_DS = f"{USER}/umud-winner-package-v1"     # the final package dataset version is attached to the h1-mixed and CPU kernels
+WEIGHTS_DS = f"{USER}/umud-final-weights-v1"  # our painter weights (private dataset), for our half on new images in the h1-mixed kernel
 FILES = ["stage_images.py", "umud_cli.py", "maps_stage.py", "orient_infer.py", "muscle_table.py", "run_chain.py", "make_refcache.py"]
 
-# the final partner-rebuild pick (STATUS 2026-11-30T16:40:50Z): fasc k5 + apo avg(s0,s1) + orient avg(s0,s1,s2), frozen offsets, pubEM.
+# the final public-solution rebuild pick: fasc k5 + apo avg(s0,s1) + orient avg(s0,s1,s2), frozen offsets, pubEM.
 PICK = dict(
     name="k5ao", mode="frozen", error_model="pubEM",
     origin="fasc k5 {1042,50,54,60,42} + apo avg(s0,s1) + orient avg(s0,s1,s2), frozen offsets, error model fitted on the partner's published benchmark tables",
@@ -51,7 +51,7 @@ PICK = dict(
         ("s2", "umud-partner-fasc-orient-v1-s2", {"fold0.pt": "312cb9cf509adce037ad9a14e33eae9843a9cf6c20bc5366131f9a8c2aeb7929", "fold1.pt": "32ad796c1d04cf3e9cecc3dad498630f0040567627eb70df6e4ddd9e566b710f", "fold2.pt": "267777fc8e6ef0fada6cc992128a42db5a02f431422e09bc803fa15c1d846811", "fold3.pt": "d98dcdc4d7aecabd7bbb750ada8135b422f4cc4db8041a53e372dab922127f30", "fold4.pt": "16e722114985eb1955625d6d52cd605b65e7459395f96d8a15db8b878418e528"}),
     ],
     fasc_avg_dir="k5",
-    reference_kernel="umud-partner-kallao",     # maps/k5, maps/s<member>, ao/orient_o012: GPU-made reference maps of the pick (kallao run 1c4ffc04)
+    reference_kernel="umud-partner-kallao",     # maps/k5, maps/s<member>, ao/orient_o012: GPU-made reference maps of the pick (GPU run 1c4ffc04)
 )
 KERNEL_SOURCES = sorted({k for _, k, _ in PICK["apo"]} | {k for _, k, _ in PICK["orient"]} | {PICK["reference_kernel"]})
 DATASET_SOURCES = [PARTNER_DS, CODE_DS, f"{USER}/umud-partner-fasc-unetpp-384-vast-s42",
@@ -262,7 +262,7 @@ P("RESULTS", json.dumps({"T1_verdict": (res["T1"].get("gates") or {}).get("verdi
 P("DONE")
 '''
 
-# ---- E5b: blend_public.py on a MIXED folder with the real chain (condition C5 of audit/AUDIT_H1_exactmode.md). Flag --h1-mixed, OFF by default.
+# ---- h1-mixed kernel: blend_public.py on a MIXED folder with the real chain (condition C5). Flag --h1-mixed, OFF by default.
 RUN_H1_TAIL = r"""
 # ======== E5b mixed-folder check (blend_public.py --partner-source auto with the REAL rebuilt chain, our half in two runs) ========
 # The 309 test images (renamed + shuffled) are mixed with non-test images (competition TRAINING images, never on a leaderboard):
@@ -303,7 +303,7 @@ P("E5b RESULT rc", rc, "checks", len(res.get("checks", {})), "failed", [k for k,
 P("DONE")
 """
 
-# ---- E5b on the Kaggle CPU image (GPU quota exhausted): the same gates plus K4c / K9b and the fuzz files. Flag --h1-cpu, OFF by default.
+# ---- h1-mixed on the Kaggle CPU image (GPU quota exhausted): the same gates plus K4c / K9b and the fuzz files. Flag --h1-cpu, OFF by default.
 RUN_H1CPU_TAIL = r'''
 # ======== E5b mixed-folder check on the Kaggle CPU image (umud-chain-h1-cpu): the same gates K0-K9 as the GPU kernel, plus K4c / K9b and the post-gates V1-V7 ========
 # GPU stages fall back to CPU: the fascicle stage (their pipeline picks cuda only if available), the aponeurosis fix (CPU by design), the orientation stage

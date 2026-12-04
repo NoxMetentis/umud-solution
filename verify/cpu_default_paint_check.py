@@ -1,5 +1,5 @@
 import sys, time
-print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cpu default paint check (audit s11 F1 fix)", flush=True)
+print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cpu default paint check", flush=True)
 """CPU default paint path: new package members.py (F1 fix, cuda-only changes) vs the original members.py of umud-final-code-v2
 (80347514). Paints 6 test images (one per layout) with both and compares the map PNG bytes; then Stage A shas from the package."""
 import os, glob, subprocess, threading, shutil, hashlib, importlib.util

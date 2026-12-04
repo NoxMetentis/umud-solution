@@ -1,22 +1,22 @@
-"""Fixed-weight blend of our file with the public clean file final_A (GPL-3.0, Gaddam ShivaTeja et al.), rebuilt by code.
+"""Fixed-weight blend of our file with the public clean file final_A (GPL-3.0, Gaddam Shivateja), rebuilt by code.
 
   python code/final/blend_public.py --images <test folder> --ours <our csv> --public-repo <their repo dir>       [--w 0.5] --out <blend csv> [--work <dir>] [--index <sha256,image_id csv>]       [--partner-source auto|rebuilt] [--chain-config <chain.json> | --partner-rows <rows csv>] [--new-image-fallback]
   (our half of a MIXED folder in two runs, made here: replace --ours by  --ours-build [--ours-weights <WEIGHTS_DIR> | --ours-new-rows <csv>] [--public-test-folder <TEST>]  )
 
-  How the partner half is produced (declared in README.md and KNOWN_LIMITS.md; the run prints it and writes it to result.json
+  How the public-solution half is produced (declared in README.md and KNOWN_LIMITS.md; the run prints it and writes it to result.json
   and partner_source_per_row.csv):
   --partner-source auto (DEFAULT)
       Every input file is looked up by the sha256 of its bytes in --index. A file that is one of the 309 competition test images
-      takes the partner's PUBLISHED per-image measurement tables (their public dataset, read from --public-repo, sha256-checked
+      takes the public solution's PUBLISHED per-image measurement tables (their public dataset, read from --public-repo, sha256-checked
       against params/partner_pins.json and the pins in their configs/C18.yaml; any mismatch stops the run) and their build stage,
-      run unchanged: this is how the submitted file was made and the partner's own documented route to their final_A. Every
+      run unchanged: this is how the submitted file was made and the public solution's own documented route to their final_A. Every
       other file (a new image) takes the REBUILT chain (partner_rebuild/, networks retrained by us from their published scripts),
       called with --chain-config, or read from --partner-rows (the output of an earlier chain run). Without either, new images stop
       the script (REFUSED), or with --new-image-fallback get our row alone.
   --partner-source rebuilt
       Forces the rebuilt chain on ALL files, the 309 test images included (published tables are not used). Needs --chain-config or
       --partner-rows. Chain shipped: fascicle network = average of 5 retrained checkpoints, averaged aponeurosis (2) and orientation (3)
-      networks, the partner's published constants, error model fitted on the partner's published benchmark tables. Expected distance,
+      networks, the public solution's published constants, error model fitted on the public solution's published benchmark tables. Expected distance,
       measured on the 309 test images for this chain (verify/RESULTS.md): rebuilt final_A is 0.104 score units per row from the
       published one (4178ed22), the 50/50 blend 0.052 from the submitted file (802a698b). A leaderboard score exists only for an EARLIER
       retrain (k = 2, 0.108 / 0.054): as a late submission it scored public 0.19934 / private 0.23275, against 0.19632 / 0.23036 for
@@ -34,13 +34,13 @@
      which other images are in the folder). Return code 0 (byte-identical to their reference) or 3 (their reference check: not
      byte-identical, e.g. the 1 of 927 values that rounds differently on Kaggle's CPU) are accepted; anything else stops.
   3. final_A rows are mapped back to the input file names, matched to --ours by image_id, blended
-     (1 - w) * ours + w * partner half, rounded to 4 decimals and written in the format of runs/rebuild/s8_public/BLEND50_clean.csv
+     (1 - w) * ours + w * public-solution half, rounded to 4 decimals and written in the format of reference_outputs/BLEND50_clean.csv
      (pandas, CRLF). Refuses if any row is missing, duplicated or non-finite.
   4. <out dir>/result.json: sha256 of both inputs, the public final_A (as built and as mapped), the output, the weight and the
      child return code; "partner_source": mode, counts and the source of every row (published_table / rebuilt / not_rebuilt);
      the same per-row column is written to <out dir>/partner_source_per_row.csv.
-  5. Option --new-image-fallback (OFF by default; added 2026-11-24 for the host's code check, in no submitted file): input files for which
-     no partner row exists (new images without a chain, or files the chain could not take) get our row alone (weight 0 on the partner side).
+  5. Option --new-image-fallback (OFF by default; in no submitted file): input files for which
+     no public-solution row exists (new images without a chain, or files the chain could not take) get our row alone (weight 0 on the public solution side).
      The rows that used the fallback are listed in result.json ("new_image_fallback_rows") and marked not_rebuilt. Without the option
      such files stop the script (REFUSED). A folder of ONLY new images with no chain gives our half alone (every row not_rebuilt; the output
      equals --ours). The same option also covers a WHOLE-chain failure (the chain stops or writes no usable rows):
@@ -55,7 +55,7 @@ The weight 0.5 is fixed in advance (plain equal weights); no leaderboard value c
 (final_A_lb / A_plus_v2) are not applied here. Third-party code runs only in a child process inside <work>.
 Run it inside a Kaggle kernel (internet off), not on the laptop: the public code is third-party and needs Linux (`resource`).
 Exactness: the submitted file (802a698b) is reproduced byte for byte in a Kaggle CPU notebook, where it was made; on other machines one value may
-differ by 0.0001 (floating-point order in the partner's build; seen on a Windows laptop and on a Kaggle GPU machine)."""
+differ by 0.0001 (floating-point order in the public solution's build; seen on a Windows laptop and on a Kaggle GPU machine)."""
 import os, re, sys, json, time, shutil, hashlib, argparse, subprocess
 import numpy as np
 import pandas as pd
@@ -84,7 +84,7 @@ def refuse(msg):
 
 
 SRC_PUB, SRC_REB, SRC_NONE = "published_table", "rebuilt", "not_rebuilt"
-PIN_RE = re.compile(r'\{path:\s*"\$\{repo\}/([^"]+)"[^}]*?sha256:\s*"([0-9a-f]{64})"')   # the pin lines of the partner's configs/C18.yaml
+PIN_RE = re.compile(r'\{path:\s*"\$\{repo\}/([^"]+)"[^}]*?sha256:\s*"([0-9a-f]{64})"')   # the pin lines of the public solution's configs/C18.yaml
 REBUILT_NOTE = ("the partner half of these rows is REBUILT from pixels with networks we retrained from the partner's published scripts "
                 "(their weights are not public): fascicle network = average of 5 retrained checkpoints, averaged aponeurosis and orientation networks, "
                 "their published constants, and their published benchmark tables for the error model. Measured on the 309 test images for this chain "
@@ -95,8 +95,8 @@ REBUILT_NOTE = ("the partner half of these rows is REBUILT from pixels with netw
 
 
 def check_partner_pins(repo, pins_path, need_tables):
-    """Condition C1: the partner's published tables are used only if their sha256 equals BOTH our pin (params/partner_pins.json,
-    hashes only) and the pin inside the partner's own configs/C18.yaml. Every pinned file that exists is checked; with
+    """Condition C1: the public solution's published tables are used only if their sha256 equals BOTH our pin (params/partner_pins.json,
+    hashes only) and the pin inside the public solution's own configs/C18.yaml. Every pinned file that exists is checked; with
     need_tables the files that carry the published values must exist. Any mismatch stops the run."""
     pins = json.load(open(pins_path, encoding="utf-8"))
     ours = pins["files"]
@@ -196,7 +196,7 @@ if need_rebuilt and not rebuilt_possible:
         refuse("%d input files are not in the public measurement tables (new images need the rebuilt partner chain: pass --chain-config <chain.json> "
                "or --partner-rows <csv>, README; or --new-image-fallback for our row alone): %s" % (len(need_rebuilt), need_rebuilt[:10]))
 
-# C1: the partner's public dataset must be the pinned one before any of it is used
+# C1: the public solution's public dataset must be the pinned one before any of it is used
 pins_report = check_partner_pins(A.public_repo, A.pins, need_tables=bool(pub_map))
 P("partner dataset: %d pinned files checked (our pins + %d pins of their configs/C18.yaml): all match" % (pins_report["n_files_checked"], pins_report["n_in_c18"]))
 
@@ -215,7 +215,7 @@ for o, s_ in src_of.items():
 if pub_map:
     P("inputs %d files -> %d distinct test images staged under their original names (%d renamed); %d other files are not staged for the published build"
       % (len(files), len(src_of), sum(f != o for f, o in pub_map.items()), len(files) - len(pub_map)))
-# added 2026-11-26 (verify-raw kernel: the public build stage raised KeyError on a 5-image subset, it indexes all 309 test images).
+# The public build stage indexes all 309 test images and raises KeyError on a 5-image subset.
 # A subset of the test images is completed from --public-test-folder (files matched by sha256, so names there do not matter);
 # only the input files' rows are used afterwards. A full test folder never enters this branch (default output unchanged).
 _all = set(h2orig.values())
@@ -464,7 +464,7 @@ w = A.w
 b = ((1.0 - w) * o + w * pub).round(4)
 if len(b) != len(files) or not np.isfinite(b.to_numpy(float)).all():
     refuse("blend has missing or non-finite rows")
-b.reset_index().to_csv(A.out, index=False, lineterminator="\r\n")   # same bytes layout as runs/rebuild/s8_public/BLEND50_clean.csv
+b.reset_index().to_csv(A.out, index=False, lineterminator="\r\n")   # same bytes layout as reference_outputs/BLEND50_clean.csv
 PUBM = os.path.join(out_dir, "public_final_A_input_names.csv")
 pub.reset_index().to_csv(PUBM, index=False, lineterminator="\r\n")
 SIDE = os.path.join(out_dir, "partner_source_per_row.csv")

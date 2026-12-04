@@ -79,7 +79,7 @@ def tensor_field(src, sup, deep, sigma_g, rho, margin, name, paint=None, normali
         m = m * ((C >= l) & (C <= r - 1) & (R >= t) & (R <= b - 1))
     den_raw = ndi.gaussian_filter(m, rho, mode="constant")
     den = np.maximum(den_raw, 1e-12)
-    if normalize:                                   # orientation-only weights: strong bright structures do not dominate (E2n)
+    if normalize:                                   # orientation-only weights: strong bright structures do not dominate
         mag = np.hypot(gx, gy)
         mean_mag = float((m * mag).sum() / max(m.sum(), 1.0))
         gx, gy = gx / (mag + 0.1 * mean_mag + 1e-12), gy / (mag + 0.1 * mean_mag + 1e-12)
@@ -133,7 +133,7 @@ def streamline(field, start, sup, deep, shape, step=STREAM_STEP, reach_tol=0.0):
     return dict(pts=np.array(pts), reached=False, reason="maxlen", hit=None, length=length)
 
 
-# ------------------------------------------------------------------------------------------------------------------------ ruler / flow (E3, E4)
+# ------------------------------------------------------------------------------------------------------------------------ ruler / flow
 def circ_median_orient(thetas):
     """Median of orientations (deg mod 180) around their circular (doubled-angle) mean."""
     th = np.asarray(thetas, float)

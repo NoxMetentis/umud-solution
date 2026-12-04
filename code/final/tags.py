@@ -1,4 +1,4 @@
-"""Automatic Siemens / Lumify muscle tags from the on-screen text (port of runs/audit68/ocr68.py, the D1_PA_CLEAN route).
+"""Automatic Siemens / Lumify muscle tags from the on-screen text (port of an earlier OCR script of ours).
 Changes vs ocr68.py, all for rename-proofness (no file name or file number is read):
   - word prototypes: the 10 word templates are cut AT RUN TIME from 10 competition test images, found by the sha256 of their file bytes
     (params/ocr_proto.json: image sha256, ROI, token rule, crop box, template sha256; no pixels are shipped). The images are searched in

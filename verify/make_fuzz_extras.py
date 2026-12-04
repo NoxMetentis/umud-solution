@@ -5,11 +5,11 @@
   python verify/make_fuzz_extras.py --plain <folder: the plain extra images> --src <folder: >= 3 more training images of an allowed layout> --out <folder>
   (one Siemens 1200x800 image must exist among the images of --src and --plain; it is found by content, wherever it is)
 
-Files written (original names kept by `h1_mixed_folder_check.py --fuzz <folder>`), and `fuzz_expect.json` with the partner source each must get:
+Files written (original names kept by `h1_mixed_folder_check.py --fuzz <folder>`), and `fuzz_expect.json` with the public-solution source each must get:
   rebuilt      a copy of src[0] with a comma and spaces in the name          (csv quoting between the stages)
   rebuilt      a copy of src[1] with accents, spaces and CJK characters in the name
   rebuilt      a byte-identical copy of the first plain image under another name (duplicate content: one chain row, the copy takes it by hash)
-  not_rebuilt  src[2] with the scale ticks blanked: Siemens layout, ruler status no_scale, no ROI (the E4 crash class)
+  not_rebuilt  src[2] with the scale ticks blanked: Siemens layout, ruler status no_scale, no ROI
   not_rebuilt  a zero-byte file named .png
 No image content is printed.
 """

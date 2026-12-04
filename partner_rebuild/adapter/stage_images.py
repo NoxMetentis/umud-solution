@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""Content-canonical staging of an image folder for the partner chain (GPL-3.0-only, own code).
+"""Content-canonical staging of an image folder for the public-solution chain (GPL-3.0-only, own code).
 
-The partner stages assume their own file names: `IMG_<5 digits>` stems, a `test_set_v2` folder, clips found by the
+The public-solution stages assume their own file names: `IMG_<5 digits>` stems, a `test_set_v2` folder, clips found by the
 correlation of NEIGHBOURS IN FILE-NAME ORDER (umud.clips), and a muscle table keyed by those names. Instead of
 editing their code, every input folder is first copied (hard-linked when possible) into a staging folder under
 canonical names `IMG_00001.<ext>`, `IMG_00002.<ext>`, ... that depend on the image CONTENT only:
@@ -14,7 +14,7 @@ canonical names `IMG_00001.<ext>`, `IMG_00002.<ext>`, ... that depend on the ima
   3. the original file extension is kept (their layout decoder reads it).
 
 The mapping staged name -> sha256 -> original name is written to <dst>_stage_map.csv (kept in the work folder, never
-shipped: it holds the host's file names). Rows of the partner CSV are mapped back by `unstage`.
+shipped: it holds the host's file names). Rows of the public-solution CSV are mapped back by `unstage`.
 
 Usage:
   python stage_images.py stage   --src DIR --dst DIR --partner-src DS/src [--threshold 0.8]

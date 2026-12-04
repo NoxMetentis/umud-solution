@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_remote.sh (brief 05a): the WHOLE segmentation job on a fresh Linux GPU box (also usable as a Kaggle GPU kernel payload).
+# run_remote.sh: the WHOLE segmentation job on a fresh Linux GPU box (also usable as a Kaggle GPU kernel payload).
 # Contract: env OUT_DIR (required), MAX_MINUTES (default 150). Kaggle token: env KAGGLE_API_TOKEN, else the file
 # $KAGGLE_TOKEN_FILE (default /root/.kaggle/access_token). Never echoes the token. No `set -x` anywhere.
 # Writes: OUT_DIR/STATE (download|clean|train_apo|train_fasc|infer|DONE|FAILED), OUT_DIR/FAILED_STAGE on failure, OUT_DIR/job.log,
@@ -84,7 +84,7 @@ trap 'fail "signal"' TERM INT HUP
 run_stage() { # $1 = state name, rest = command. Child runs in background so a signal reaches our trap at once.
   local st="$1"; shift
   set_state "$st"
-  if [ "${FAIL_AT:-}" = "$st" ]; then set -- bash -c 'echo "injected failure for the smoke test"; exit 3'; fi
+  if [ "${FAIL_AT:-}" = "$st" ]; then set -- bash -c 'echo "injected failure for a test"; exit 3'; fi
   "$@" &
   CHILD=$!
   wait "$CHILD"
@@ -201,7 +201,7 @@ done
 [ -d "$CLEAN_DIR/overlays" ] && cp -r "$CLEAN_DIR/overlays" "$OUT_DIR/logs/clean/overlays"
 cp "$OUT_DIR/job.log" "$OUT_DIR/logs/job_at_pack.log"
 
-# secret scan (R5): the token must not appear in any shipped text file; SMOKE_PLANT_TOKEN is a smoke-test-only negative control
+# secret scan: the token must not appear in any shipped text file; SMOKE_PLANT_TOKEN is a negative control for this scan
 if [ "${SMOKE_PLANT_TOKEN:-0}" = "1" ]; then echo "planted: $KAGGLE_API_TOKEN" >> "$OUT_DIR/logs/job_at_pack.log"; fi
 leak=$(grep -rIlF -- "$KAGGLE_API_TOKEN" "$OUT_DIR/logs" "$OUT_DIR/results.csv" "$OUT_DIR/maps/MANIFEST.csv" 2>/dev/null | wc -l)
 [ "$leak" -eq 0 ] || fail "secret scan: token found in $leak shipped file(s)"

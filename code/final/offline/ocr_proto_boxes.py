@@ -2,9 +2,9 @@
 """OFFLINE (not on the prediction path). Writes code/final/params/ocr_proto.json: where each of the 10 word templates of the
 muscle-tag reader (tags.py) is cut from, without shipping any pixel of a competition image.
 
-The 10 source images and their token rule are the ones of offline/freeze_params.py section 4 (runs/audit68/ocr68.py PROTO; the
+The 10 source images and their token rule are the ones of offline/freeze_params.py section 4 (the
 on-screen word of each was read by eye once). For each one this script stores: the sha256 and byte size of the image file, its layout,
-the ROI from code/final/ruler.py (the same values as the 2026-10-09 ruler table used by freeze_params.py), the token rule
+the ROI from code/final/ruler.py (the same values as the ruler table used by freeze_params.py), the token rule
 (first / last token of the widest line), the crop box in image pixels, and the sha256 of the cut template (dtype, shape, bytes).
 tags.load_proto() finds the images by sha256 at run time, cuts the templates with the same code and checks both sha256 and box.
 

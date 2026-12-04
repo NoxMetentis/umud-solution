@@ -2,7 +2,7 @@ import sys, time  # noqa: E401
 if __name__ == "__main__":
     print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "clean.py", flush=True)
 
-"""clean.py (brief 05a): pair images/masks, fix mask polarity, dedupe, group + split, write fixed-size training caches.
+"""clean.py: pair images/masks, fix mask polarity, dedupe, group + split, write fixed-size training caches.
 
 For each set (apo, fasc) writes, into <out>/<set>/:
   images.npy  (N, S, S) uint8   gray image, long side -> S, aspect kept, padded right/bottom with 0
@@ -70,7 +70,7 @@ def check_polarity(struct, name="mask"):
 
 
 def naive_structure(path):
-    """What a careless reader gets: raw stored values > 127 (palette INDEX for P-mode masks). Smoke negative control only."""
+    """What a careless reader gets: raw stored values > 127 (palette INDEX for P-mode masks). Negative control only."""
     return np.array(Image.open(path)) > 127
 
 
@@ -268,7 +268,7 @@ def mask_full(struct, W, H):
 
 
 def mean_target_row(mask_paths, W, H, size):
-    """06b dup-mode mean: canvas (size x size, 0..255 uint8) of the per-pixel MEAN of the given paintings at image size."""
+    """dup-mode mean: canvas (size x size, 0..255 uint8) of the per-pixel MEAN of the given paintings at image size."""
     acc = np.zeros((H, W), np.float32)
     for mp in mask_paths:
         acc += mask_full(load_mask(mp)[0], W, H).astype(np.float32)
@@ -425,7 +425,7 @@ def main():
     ap.add_argument("--size", type=int, default=768)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--val-frac", type=float, default=0.15)
-    ap.add_argument("--limit", type=int, default=0, help="max pairs per set (smoke)")
+    ap.add_argument("--limit", type=int, default=0, help="max pairs per set (quick tests)")
     ap.add_argument("--hb-interval", type=float, default=30.0)
     ap.add_argument("--dup-mode", choices=["drop", "mean"], default="drop",
                     help="drop = round 1 (first painting kept); mean = the kept row's target is the mean of its distinct paintings")

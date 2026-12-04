@@ -2,7 +2,7 @@ import sys, time  # noqa: E401
 if __name__ == "__main__":
     print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "infer.py", flush=True)
 
-"""infer.py (brief 05a): paint the test set with the trained apo/fasc U-Nets (hflip TTA) at the ORIGINAL image size.
+"""infer.py: paint the test set with the trained apo/fasc U-Nets (hflip TTA) at the ORIGINAL image size.
 
 Outputs under --out:
   maps/<image_id>_apo.png, maps/<image_id>_fasc.png   uint8 = round(probability * 255), original W x H, mode L

@@ -18,17 +18,17 @@ SIE, LUM, T12, T88 = "siemens_1200x800_tif_rticks", "lumify_1200x800_png_lticks"
 STR = (SIE, LUM, T12)
 R_G1 = {SIE: 1.12, LUM: 0.84, T12: 0.907}                 # g1_07w.R_G1 (device geometry)
 SUPPORT_MAX, Q_THR = 150.5972, 0.8583                     # g1_07w (stored constants)
-PHYS_FL_RATIO = 1.0696                                    # physiological FL ratio constant of the chain (expert data, ledger)
-SHRINK_B = 0.897                                          # calib_07ad.f1 B
+PHYS_FL_RATIO = 1.0696                                    # physiological FL ratio constant of the chain (expert data)
+SHRINK_B = 0.897                                          # indicator calibrator f1 B
 LITSHIFT = {SIE + "/rf": -0.7272, SIE + "/gm": -0.6823}   # chain68 --gate literal
 LUM_STRETCH = 0.933 / 0.846                               # tail68 G6CL
 T1200_PA_SHIFT = Decimal("-0.54")                         # build65
-PEXT_MIN_RUNS = 5                                         # step 4 robustness guard (test folder: 10 T1088 scene groups, so never active there)
+PEXT_MIN_RUNS = 5                                         # new-image robustness guard (test folder: 10 T1088 scene groups, so never active there)
 MEMBERS = ["H0", "T1", "T2", "T3", "MB", "V1", "V2", "V3", "N1", "R"]
 ROOT_OF = {"H0": "07d", "T1": "07d", "T2": "07d", "T3": "07d", "MB": "07f", "V1": "07f", "V2": "07f", "V3": "07f", "N1": "07h", "R": "07i"}
 ENS = ["T1", "T2", "T3", "MB", "V1", "V2", "V3", "N1", "N2", "N3"]
 
-# ---------------------------------------------------------------- folder anchors (option --frozen-anchors; params/PARAMS.md, audit s4b)
+# ---------------------------------------------------------------- folder anchors (option --frozen-anchors; params/PARAMS.md)
 # Every statistic that the chain takes over the layout rows (or layout/muscle rows) of the input folder passes through a_val / a_grp / a_arr.
 #   mode None     (default): the folder's own statistic, unchanged arithmetic.
 #   mode "record" (offline, build_final --write-anchors): the folder's own statistic, also stored in ANCH["tab"].
@@ -156,7 +156,7 @@ def _apply_model_orig(par, df, target):
 
 
 def apply_model(par, df, target):
-    """calib_07ad.apply_ind (test rows: is_click = 0, i.e. expert rater)"""
+    """indicator calibrator apply_ind (test rows: is_click = 0, i.e. expert rater)"""
     if "ind_variant" not in par:
         return _apply_model_orig(par, df, target)
     p = df[PRED_COL[target]].to_numpy(float)
@@ -334,7 +334,7 @@ class Tree:
         return json.load(open(os.path.join(PARAMS, "calib", self.tree, chain, name + ".json"), encoding="utf-8"))
 
     def calibrate_member(self, chain, name, rmap, od):
-        """calib_07ad.calibrate_member, apply side, frozen params"""
+        """indicator calibrator calibrate_member, apply side, frozen params"""
         p2 = self.params(chain, name)
         raw = load_set(self.run_dir(name))
         f2 = tr_feats(apply_tricks(raw, self.tex(name), 0.5), rmap)
@@ -380,11 +380,11 @@ class Tree:
         return paths
 
     def frame_R(self, rmap):
-        """calib_07ad.frame_R"""
+        """indicator calibrator frame_R"""
         return tr_feats(apply_tricks(load_set(self.run_dir("R")), self.tex("R"), 0.5), rmap)
 
     def p1c_factor(self, od, frame_R, fl_model):
-        """calib_07ad.p1c_factor"""
+        """indicator calibrator p1c_factor"""
         N4 = pd.read_csv(os.path.join(od, "N4.csv")).set_index("image_id")
         N5 = pd.read_csv(os.path.join(od, "N5b.csv")).set_index("image_id")
         Rq = pd.read_csv(os.path.join(od, "R.csv")).set_index("image_id")
@@ -406,7 +406,7 @@ class Tree:
         return new_b / N5.fl_mm.reindex(ids), int(p1.sum())
 
     def f1(self, base_csv, od, frame_R, fl_model, out_csv, B=SHRINK_B):
-        """chain68.f1_68 (calib_07ad.f1 with the tag dictionary as an argument); layout from the fresh ruler"""
+        """f1 variant (the indicator calibrator f1 with the tag dictionary as an argument); layout from the fresh ruler"""
         man = self.lay; tag = self.tags
         base = {r["image_id"]: r for r in csv.DictReader(open(base_csv))}
         Rq = pd.read_csv(os.path.join(od, "R.csv")).set_index("image_id").fl_mm
@@ -457,8 +457,8 @@ class Tree:
         return out
 
     def t1088_pa_undo(self, out, g3_csv):
-        """R50b2 T1088 PA chain undo (source and declaration: params/PARAMS.md), from this run's own stages. Returns dPA per image (all layouts; caller applies T1088 only).
-        step A: undo the calib_07ad is_click indicator: dI = ens11 of chain g1f0 (forced-0 calibrators) - G3_a (variant a) PA.
+        """T1088 PA chain undo (source and declaration: params/PARAMS.md), from this run's own stages. Returns dPA per image (all layouts; caller applies T1088 only).
+        step A: undo the indicator calibrator is_click indicator: dI = ens11 of chain g1f0 (forced-0 calibrators) - G3_a (variant a) PA.
         step B: undo the z=+3 clip of the 'fl' term of member R (forced-0 PA model) through the P3 run median over content groups of size 5."""
         pg = self.run_chain("g1f0", os.path.join(out, "a_g1f0"))
         idx = pd.read_csv(g3_csv, dtype={"image_id": str})["image_id"]
@@ -672,7 +672,7 @@ def bundle(d1pa_bytes, stage, ru, log):
     m88 = lay == T88
     n88 = len(set(run[m88]))
     fz88 = a_has("pext_slope")              # --frozen-anchors: the slope comes from the table, so the scene-count guard is not needed
-    if m88.any() and n88 < PEXT_MIN_RUNS and not fz88:   # step 4 guard: a Theil-Sen slope over < 5 scenes is noise (2 scenes gave slope -6.4, one FL -26 mm)
+    if m88.any() and n88 < PEXT_MIN_RUNS and not fz88:   # new-image guard: a Theil-Sen slope over < 5 scenes is noise (2 scenes gave slope -6.4, one FL -26 mm)
         log("[bundle] PEXT T1088 skipped: %d scene groups < %d (FL stays D1_PA)" % (n88, PEXT_MIN_RUNS))
     if m88.any() and (n88 >= PEXT_MIN_RUNS or fz88):
         g = R.loc[[i for i in D1.index[m88] if i in R.index]].copy()

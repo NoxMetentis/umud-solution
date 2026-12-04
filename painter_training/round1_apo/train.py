@@ -2,7 +2,7 @@ import sys, time  # noqa: E401
 if __name__ == "__main__":
     print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "train.py", flush=True)
 
-"""train.py (brief 05a): one binary U-Net (apo or fasc) on the cache written by clean.py.
+"""train.py: one binary U-Net (apo or fasc) on the cache written by clean.py.
 
 BCE + soft Dice, AdamW + warmup + per-step cosine, fp16 autocast (never bf16: T4 has none), on-device augmentation
 (affine incl. hflip, brightness/contrast/gamma, speckle-like noise), best checkpoint by val Dice, `--max-minutes` budget:
@@ -91,7 +91,7 @@ def main():
     ap.add_argument("--clean-dir", required=True)
     ap.add_argument("--task", choices=["apo", "fasc"], required=True)
     ap.add_argument("--encoder", default="tu-convnext_small")
-    ap.add_argument("--weights", default="imagenet", help="imagenet | none (smoke only)")
+    ap.add_argument("--weights", default="imagenet", help="imagenet | none (no pretrained encoder weights)")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--bs", type=int, default=8)
     ap.add_argument("--lr", type=float, default=3e-4)

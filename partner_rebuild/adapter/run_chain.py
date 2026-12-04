@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Driver of the partner chain for any image folder (GPL-3.0-only, own code). Their code is only called, never edited.
+"""Driver of the public-solution chain for any image folder (GPL-3.0-only, own code). Their code is only called, never edited.
 
     python run_chain.py run  --config chain.json --images DIR --out DIR [--tag T1] [--gates T1|T3] [--context reference|folder]
     python run_chain.py pick-train --comp-root DIR --partner-src DS/src --n 60 --out DIR      # run-test images
@@ -14,7 +14,7 @@ Stages (all in one process tree, CPU except P2a/P2d which need a CUDA GPU):
                (averages = the audited kallao rule: float32 sequential sum / k, np.rint, uint8; probability maps by plain mean, the
                doubled-angle components cos2 / sin2 by the mean of their uint8 codes = the vector mean up to one LSB)
   P3 measure   their `--stage measure --full --datasets test`; the benchmark tables (static / vl / dynamic and their v4extra) are
-               the PARTNER'S PUBLISHED ones, read from the partner dataset (sha256-pinned): their error model is fitted on them, as in
+               the PUBLIC SOLUTION'S PUBLISHED ones, read from the public-solution dataset (sha256-pinned): their error model is fitted on them, as in
                their own final_A (pubEM). Nothing about the benchmarks is re-measured, so a host needs no benchmark run.
   P4 build     their `--stage build`, rater mode from config (frozen / reestimate), no reference check
   P5 unstage   rows back to the input names
@@ -85,7 +85,7 @@ def must(rc: int, what: str):
 
 
 def verify_partner(ds: Path, pins_json) -> dict:
-    """Every pinned file of the partner dataset that exists must equal our pin (hashes only); the published benchmark tables
+    """Every pinned file of the public-solution dataset that exists must equal our pin (hashes only); the published benchmark tables
     of the error model (pubEM) must exist and be pinned. Stops on any mismatch."""
     need = ["artifacts/candidates_v3/cache/" + n for n in ("static__v2.csv", "vl__v2.csv", "dynamic__v2.csv")] + \
            ["artifacts/eval_v4/flfix/cache/" + n for n in ("static__v2.csv", "vl__v2.csv", "dynamic__v2.csv")]
@@ -345,7 +345,7 @@ def run(cfg: dict, images: Path, out: Path, tag: str, gates: str | None, context
     shutil.copytree(ds, repo, ignore=shutil.ignore_patterns("__pycache__", ".git", "kaggle", "tests"))
     mcache = work / "measure" / "cache"
     (mcache / "v4extra").mkdir(parents=True)
-    PUB3, PUB4 = ds / "artifacts/candidates_v3/cache", ds / "artifacts/eval_v4/flfix/cache"   # the partner's published benchmark tables (pubEM)
+    PUB3, PUB4 = ds / "artifacts/candidates_v3/cache", ds / "artifacts/eval_v4/flfix/cache"   # the public solution's published benchmark tables (pubEM)
     if len(refrows):
         rekey(ref / "test__v2.csv", mcache / "test__v2.csv", sha_to_staged, keep=set(refrows["sha256"]))
         rekey(ref / "v4extra/test__v2.csv", mcache / "v4extra/test__v2.csv", sha_to_staged, cols=("image_id",), keep=set(refrows["sha256"]))
@@ -361,7 +361,7 @@ def run(cfg: dict, images: Path, out: Path, tag: str, gates: str | None, context
     cli = [py, HERE / "umud_cli.py", repo / "src", "--config", repo / "configs/final_A.yaml"]
     if len(new):
         must(stream([*cli, "--stage", "measure", "--full", "--datasets", "test", "--out", work / "measure",
-                     *base, *bank_sets],      # paths.v3_cache / v4_cache stay at the partner's published tables: static / vl / dynamic are copied from them
+                     *base, *bank_sets],      # paths.v3_cache / v4_cache stay at the public solution's published tables: static / vl / dynamic are copied from them
                     env=env, cwd=repo, tag="measure "), "measure")
     else:
         for n in ("static", "vl", "dynamic"):
@@ -535,7 +535,7 @@ def verdict_t1(g: dict) -> dict:
 
 # ------------------------------------------------------------------------------------------------ helpers
 def pick_train(comp_root: Path, partner_src: str, n: int, out: Path, only: str = "all") -> dict:
-    """only = all (round robin over every group found), allowed (only the scanner groups of the partner's config: the chain gives
+    """only = all (round robin over every group found), allowed (only the scanner groups of the public solution's config: the chain gives
     these a row) or unknown (only images of a layout outside those groups: the chain skips them, `unknown_group`)."""
     cand = sorted(p for p in comp_root.rglob("apo_images_new_model_v1") if p.is_dir())
     if not cand:

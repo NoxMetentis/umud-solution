@@ -2,7 +2,6 @@
 """UMUD ruler reader: pixels-per-mm from the printed mm scale of each ultrasound image.
 
 Pure deterministic image processing (numpy, PIL, scipy optional). No ML.
-See FAILURE_MODES.md for the failure modes each guard below answers.
 
 Library:  analyze_array(arr, ext) -> dict record ; analyze_path(path) -> (record, thumb)
 CLI:      python ruler.py --input DIR [--input DIR2 ...] --out ruler.csv [--split test] [--max-id-gap 1]
@@ -538,7 +537,7 @@ def assign_video_groups(records, thumbs, max_id_gap=1, diff_max=GROUP_DIFF_MAX, 
     return groups
 
 
-GROUP_CONTENT_MAX = 14.0   # content mode: neighbouring-frame steps <= 6.74 (test) / 9.8 (train video); unrelated images >= 18.17 (runs/rebuild/s1, audit s1)
+GROUP_CONTENT_MAX = 14.0   # content mode: neighbouring-frame steps <= 6.74 (test) / 9.8 (train video); unrelated images >= 18.17
 GROUP_GUARD_SIZE = 5       # warn if a content group is larger than this ...
 GROUP_GUARD_SPAN = 16.0    # ... or its widest pair is above this (possible chaining of two clips)
 GROUP_SCALE_TOL = 0.002
@@ -620,7 +619,7 @@ def analyze_many(paths, split, max_id_gap=1, progress=None, group_mode="ids"):
     for k, p in enumerate(paths):
         try:
             rec, th, ex = analyze_path(p)
-        except Exception as e:   # step 4 fallback (code/final only): unreadable / corrupt file -> no ruler, no group; the image keeps a row via build_final's safety net
+        except Exception as e:   # new-image fallback (code/final only): unreadable / corrupt file -> no ruler, no group; the image keeps a row via build_final's safety net
             rec, th, ex = empty_record(os.path.basename(p), "unknown", "unreadable", "unreadable:%s" % type(e).__name__), None, None
         rec["split"] = split
         recs.append(rec)

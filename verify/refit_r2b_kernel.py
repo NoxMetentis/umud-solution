@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import sys, time
-print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "R2b refit: NeuAge (77) + expert35 -> FL / MT calibrators, PEXT k*, G6C; rebuilt outputs", flush=True)
+print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "refit (part 2b): NeuAge (77) + expert35 -> FL / MT calibrators, PEXT k*, G6C; rebuilt outputs", flush=True)
 """Private Kaggle CPU kernel, internet ON for one pinned pip install (smp 0.5.0, timm 1.0.26), as the earlier verify kernels. Reads NeuAge labels (all 77 rows, half A and half B, as the original fits did) ONLY here;
 prints / writes only fitted parameters, pool sizes and distances, never a label value.
-Inputs: this package (pinned version), competition test images, the public partner dataset (its copy of the OSF expert benchmark: 35
+Inputs: this package (pinned version), competition test images, the public-solution dataset (its copy of the OSF expert benchmark: 35
 images + xlsx scale column), our private weights dataset, our private dataset umud-ft07a-data-v1 (NeuAge clean images neuage__<id>.tif and
 labels__split.csv = person -> half; the half-A trace file in it is NOT read), our private dataset umud-neuage-key-v1 (neuage.v001.csv =
 answer_keys/neuage.v001.csv, the key calibrate.py load_keys('neuage') used; sha256 checked).
@@ -50,25 +50,25 @@ import importlib.metadata as _im
 _v = {m: _im.version(m) for m in ("segmentation-models-pytorch", "timm")}
 # 0
 AUDITED = {
-    "code/final/build_final.py": "6b6fb6922320e651318e035f3fdc8499c7be123700c1d9191f6641bb10155711",
-    "code/final/members.py": "b5a09fddd3585cd2e958cfd2eb6bf507871b3ddc12d1c9033eed50272693cbf6",
-    "code/final/measure40.py": "f93a7f4350fcb04e901f7a2049d717eba46885c9722d1e307872ce1feb85a7ab",
-    "code/final/lib_chain.py": "b3deec267debc7661d857644f8aa29da3d373c566ae569f05dd2f0b9565035e6",
-    "code/final/ruler.py": "7a615da007ce21f12e5e5f8e55a19293621eb283767ff2e3e11fb00f33f7fc28",
-    "code/final/tags.py": "fd77979c443e6fd572ba96f4f8b7a2d73fa3b8634bfec484a63a9bffd0a21613",
-    "code/final/seg_common.py": "533dc7ac7aac47ccab1f817ab855a61f30ee553a771cb9e6549c497fbc3071d6",
-    "code/final/offline/expert35_ruler.py": "a1d766c1d97f9e16dda92e4e9d56df8b604c93ed0395c7673bdbcccc58cbbfa0",
+    "code/final/build_final.py": "c8de07fdd7c1d4398855771788794b3d74b8a07a7cbc8e778db40f0c2440cf63",
+    "code/final/members.py": "cfa383e5c0e4205377d94e366d3444c755762beeb9509f595518f3776faf79ca",
+    "code/final/measure40.py": "6c0873b4260ced0999e5cb8fd3c31ef295232d2d7a4b0b64ce6fb8c89c6fc685",
+    "code/final/lib_chain.py": "b054552a4aa568d3a68624c82a02255a3569862778cefae923135b292bfd7d46",
+    "code/final/ruler.py": "4b13a59b7ea52926b7641f204999dbce98d96d51ec49371b25dae015896f37ff",
+    "code/final/tags.py": "b8c00f80ba262e83ad57a02de9b25dcd57db11e0cf87473d22be3b42d935675b",
+    "code/final/seg_common.py": "849db4c6e49819150af7ac1e91100ab4f24a2773f9e439d33302dd1345693f6b",
+    "code/final/offline/expert35_ruler.py": "3ccceacac052225fd50e414fc42dbbbff527dda04ec1d839c7aa105b1d1d409e",
     "code/final/offline/expert35_members.py": "44e24e82154be670c2d66aa6404eb4cad6b80275f2ae9f3ef12f31ba309548c6",
-    "code/final/offline/refit_pa.py": "ba145636597bb5bf7e0a1ea77d03c1267301eb46b69019d3bef8df1a9879a06c",
-    "code/final/offline/fitlib/calibrate.py": "d486c3da766720bafb4da9bf8fff11ccf9c9e24df0903db1f7a5cbd0384008f6",
-    "code/final/offline/fitlib/umud_metric.py": "5a61fa5d4c38ef64b3bc30093ed30571e369cdaf41708dab42c0be2c7849ab7d",
+    "code/final/offline/refit_pa.py": "136b7132e2eaf6c6c1dde43492625adfaa1f4e2f952fc1648765bcbe7ffeb8fd",
+    "code/final/offline/fitlib/calibrate.py": "e85ac65565f434275c4e2c5496da7d79a7440840815de0a27d377677c24de099",
+    "code/final/offline/fitlib/umud_metric.py": "41a13a3b6e663f307c02d34912bee9f58aaca28030a28b4c49d337a9f0507263",
     "code/final/offline/fitlib/answer_keys.py": "e5a52366cd9de0a541a0c777143aa789748807b5cd6da050303f25c67b7c204c",
     "labels/expert35_clean.v001.csv": "36c7b58943e3cafd54bbc0ad8b783a35477cd2f9978e949815ee02209dd7ec9d",
     "labels/user_test_paclick.v001.csv": "dc748d490feb6feb439091c1ef09ceddbd47cc8001a1922b4646b443b063718a",
     "code/final/params/pext.json": "f77cea91c2540f44210c84cc506407e5c7f9423361bfc94969b6cea63c999c6f",
-    "code/final/offline/neuage_ruler.py": "0519202aa3f51bf028b4b59c89896b5a344def0c59d94a04e463fb421180ab74",
-    "code/final/offline/refit_r2b.py": "5131cbf2f46a83166fb9f1999bc2ba6ab31c967ad792d18cf7f838dd7cef16d0",
-    "code/final/offline/fitlib/neuage_extract.py": "22b9e896c3df7dee9e8c80c68751ef9a366d1f7e60a2e54cca26b7b0aeb0db84",
+    "code/final/offline/neuage_ruler.py": "0216263c5d9e4aa8368934300dcb9718c819a9915168b06729df62c4c6e7647e",
+    "code/final/offline/refit_r2b.py": "7df223930071e0e5f45a8e61e69376c24512a9bee93aa54766a61dc52081da11",
+    "code/final/offline/fitlib/neuage_extract.py": "79e44b7f22e5404b9396f85eec2a75423889acd6f16edda072b47879cdcbb157",
     "labels/user_test.v002.csv": "0b38e804bbd9399dae820aad320f58fc84bcf74e88a46399152118a791db485a",
     "code/final/params/g6c.json": "6e06073f4db6106f1cc81008ee957facc55ea21a234c1a5d794d7de35f823e66",
 }

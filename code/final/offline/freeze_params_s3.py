@@ -1,7 +1,7 @@
-"""OFFLINE (step 3). Freezes the forced-0 indicator calibrators of tree T_off (chain g1f0 = runs/measure/07ad c0_g1: calib_07ad variant a with
+"""OFFLINE (step 3). Freezes the forced-0 indicator calibrators of tree T_off (chain g1f0: indicator-calibrator variant a with
 the is_click column forced to 0, i.e. calibrate.py's own PA fitter on expert35 + 28 user PA clicks) for the 10 members.
-Used by the --t1088-pa-undo option (research50 R50b2 step A needs the G1 ens11 PA, step B the forced-0 R PA model).
-Check: every member output equals runs/measure/07ad/c0_g1/g1/<member>.csv byte for byte.  python code/final/offline/freeze_params_s3.py"""
+Used by the --t1088-pa-undo option (step A needs the G1 ens11 PA, step B the forced-0 R PA model).
+Check: every member output equals the stored g1 member output byte for byte.  python code/final/offline/freeze_params_s3.py"""
 import os, sys, json, time, hashlib
 print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "freeze_params_s3.py", flush=True)
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))

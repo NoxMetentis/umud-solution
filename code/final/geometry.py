@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """geometry.py - the ONE place where clicks become MT / FL / PA (also reused later by the automatic pipeline).
 
-Host protocol (notes/competition-facts.md; benchmark Readme: FIJI "3 straight lines", "3 segmented lines", "3 angles"):
+Host protocol (benchmark Readme: FIJI "3 straight lines", "3 segmented lines", "3 angles"):
   MT = mean of 3 VERTICAL straight lines upper->lower aponeurosis (left/middle/right), length = |dy|.
   FL = mean of 3 fascicles as FIJI SEGMENTED lines: length = sum of the segment lengths of the clicked polyline,
        continued straight to the superficial/deep aponeurosis ("extended manually if necessary").
-       Since brief 02b the aponeuroses are two BORDER polylines drawn once per image (kinds BT = top/superficial,
+       The aponeuroses are two BORDER polylines drawn once per image (kinds BT = top/superficial,
        BB = bottom/deep; any number of clicks; beyond the clicked span each border continues straight along its end
        chord). Clicks closer than MERGE_PX to the previous kept click are merged; each fascicle end is extended along
        its END CHORD (chord over the last max(20 % of the traced length, 40 px) of arc), not along the last raw segment.
@@ -15,7 +15,7 @@ Host protocol (notes/competition-facts.md; benchmark Readme: FIJI "3 straight li
        mt_from_borders_mm (vertical distance between the borders at the 3 MT x positions) is an extra column only.
   PA = mean of 3 FIJI angle-tool measurements: click 1 on the deep aponeurosis, click 2 = vertex at the fascicle
        insertion, click 3 along the fascicle; PA = angle between the two rays, reported acute (min(a, 180 - a)).
-       Clicking PA is OPTIONAL since the PA-from-fascicles brief: pa_fl_deg is computed from the user's fascicle lines where
+       Clicking PA is OPTIONAL: pa_fl_deg is computed from the user's fascicle lines where
        they meet the deep border (pa_from_fl_deg). pa_deg = mean of the clicked PA when there are PA items, else pa_fl_deg.
 Coordinates are image pixels (x right, y down), pixels are square, mm = px / px_per_mm.
 
@@ -242,7 +242,7 @@ def eval_pa(apo_pt, vertex, fas_pt):
     return ang, warn, {"raw_deg": raw}
 
 
-# --- brief 02b: border polylines + polyline fascicles ----------------------------------------------------------------
+# --- border polylines + polyline fascicles ----------------------------------------------------------------
 def merge_close(pts, tol=MERGE_PX):
     """Drop every click closer than tol px to the previous KEPT click (jitter, double clicks)."""
     kept = []

@@ -1,4 +1,4 @@
-"""PB_CLEAN from one command (step 2 of notes/PLAN-clean-rebuild.md, Stage A: from the per-image member outputs).
+"""PB_CLEAN from one command (Stage A: from the per-image member outputs).
   python code/final/build_final.py --images <folder> --out <csv> [--work <dir>] [--cache <member cache dir>] [--ocr-template-images <test folder>]
 Prediction path (no label file, no manifest, no ruler table, no test-id table is read):
   1. ruler (code/final/ruler.py, copy of code/ruler/ruler.py): layout, px/mm, ROI and SCENE GROUPS by picture content (group_mode="content")
@@ -6,7 +6,7 @@ Prediction path (no label file, no manifest, no ruler table, no test-id table is
   2. muscle tags (code/final/tags.py): automatic on-screen text reader, word templates cut at run time from 10 test images found by sha256
      (params/ocr_proto.json) -> <work>/auto_tags.csv
   3. member outputs: Stage A looks every input image up by the sha256 of its file bytes in the content-addressed member cache
-     (made by offline/make_cache.py from the audit40 trees; Stage B will run painter + measure instead) -> <work>/stage/
+     (made by offline/make_cache.py from the stored per-image trees; Stage B runs painter + measure instead) -> <work>/stage/
   4. chain (lib_chain.Tree.run) on trees T_off and T_F: frozen calibrators, N2/N3/N4/P1/P3, ens11, F1, survival add-back, G6 Siemens GM/RF shift
   5. tail (lib_chain.tail): G6C, G6CL, G6C5, D1, D1_PA (T1200 rows by layout)       = D1_PA_CLEAN
   6. bundle (lib_chain.bundle): T1088 FL = PEXT top-up, T1200 FL = scene mean          = PB_CLEAN
@@ -32,10 +32,10 @@ ap.add_argument("--weights", default=None, help="Stage B: folder with apo_best.p
 ap.add_argument("--maps", default=None, help="Stage B from existing maps (<stem>_apo.png + <stem>_fasc.png per image, e.g. the original GPU maps averaged by offline/average_v23.py): measure only, no painting (ignores --cache and --weights)")
 ap.add_argument("--paint-device", choices=("cpu", "cuda"), default="cpu", help="Stage B painter device (default cpu, float32). cuda + --paint-amp fp16 = the original GPU maps' arithmetic (code/seg/infer.py)")
 ap.add_argument("--paint-amp", choices=("none", "fp16"), default="none", help="Stage B painter float16 autocast (CUDA only; default none)")
-ap.add_argument("--t1088-pa-undo", action="store_true", help="step 3: R50b2 T1088 PA chain undo (indicator + fl-clip), computed from this run's T_off stages, applied to layout telemed_1088x644_tif_lticks PA only")
-ap.add_argument("--tel-pool", choices=("fl88", "pa", "both"), default=None, help="idea 4 (runs/rebuild/ideas): content-group (size 5) mean of T1088 FL (fl88), Telemed PA (pa) or both, applied last")
-ap.add_argument("--sie-refit", action="store_true", help="idea 3 (runs/rebuild/ideas, FAILED its home bar): Siemens PA += (w-1) * (T_F g1 ens11 - N5b PA), w from params/sie_refit.json")
-ap.add_argument("--frozen-anchors", nargs="?", const=os.path.join(HERE, "params", "anchors.json"), default=None, help="audit s4b: take every per-layout folder statistic of the chain from the frozen table (default params/anchors.json, made once from the full test folder, label-free); the folder's own statistic only for groups the table lacks. Scene statistics stay with the scene. Full test folder: same bytes as without the option")
+ap.add_argument("--t1088-pa-undo", action="store_true", help="step 3: T1088 PA chain undo (indicator + fl-clip), computed from this run's T_off stages, applied to layout telemed_1088x644_tif_lticks PA only")
+ap.add_argument("--tel-pool", choices=("fl88", "pa", "both"), default=None, help="content-group (size 5) mean of T1088 FL (fl88), Telemed PA (pa) or both, applied last")
+ap.add_argument("--sie-refit", action="store_true", help="Siemens PA += (w-1) * (T_F g1 ens11 - N5b PA), w from params/sie_refit.json")
+ap.add_argument("--frozen-anchors", nargs="?", const=os.path.join(HERE, "params", "anchors.json"), default=None, help="take every per-layout folder statistic of the chain from the frozen table (default params/anchors.json, made once from the full test folder, label-free); the folder's own statistic only for groups the table lacks. Scene statistics stay with the scene. Full test folder: same bytes as without the option")
 ap.add_argument("--write-anchors", default=None, help="offline: run on the full test folder with --t1088-pa-undo and store every per-layout folder statistic in this JSON (the table read by --frozen-anchors)")
 A = ap.parse_args()
 assert not (A.frozen_anchors and A.write_anchors), "--frozen-anchors and --write-anchors exclude each other"
@@ -75,7 +75,7 @@ STATE["stage"] = "ruler"
 paths = RL.list_images([A.images])
 P("images:", len(paths), "in", A.images)
 if not paths: raise SystemExit("no .tif / .tiff / .png / .jpg / .jpeg images in %s" % A.images)
-# step 4 fallback: two files with the same name stem (a.tif + a.png) would share one painter map name -> copy only those files to
+# new-image fallback: two files with the same name stem (a.tif + a.png) would share one painter map name -> copy only those files to
 # <work>/_inputs/<stem>__<ext><ext>; output image_id is mapped back to the original file name. No effect when stems are unique.
 NAME_BACK = {}
 _stl = [os.path.splitext(os.path.basename(p))[0].lower() for p in paths]
@@ -119,7 +119,7 @@ P("tags:", pd.Series(tags).value_counts().to_dict(), "| %.0fs" % (time.time() - 
 if A.weights or A.maps:
     import members as MB
     STATE["stage"] = "paint"
-    # step 4 fallback: paint + measure only measurable images (layout, px/mm, ROI), one per distinct file content. On the 309 test images
+    # new-image fallback: paint + measure only measurable images (layout, px/mm, ROI), one per distinct file content. On the 309 test images
     # this is every image (bpaths == paths), so the default output is unchanged.
     _seen, bpaths = set(), []
     for p, r in zip(paths, recs):
@@ -127,7 +127,7 @@ if A.weights or A.maps:
         if MB.measurable(r) and h_ not in _seen: _seen.add(h_); bpaths.append(p)
     if len(bpaths) != len(paths): P("step 4 fallback: Stage B paints %d of %d images (others: not measurable or same bytes as another file)" % (len(bpaths), len(paths)))
     if not bpaths:
-        # step 4 fallback: no measurable image in this folder -> nothing to paint or measure; an empty member cache is written (a later Stage A run, e.g. blend_public --ours-build, reads it)
+        # new-image fallback: no measurable image in this folder -> nothing to paint or measure; an empty member cache is written (a later Stage A run, e.g. blend_public --ours-build, reads it)
         P("step 4 fallback: Stage B has no measurable image in this folder (%d files): nothing to paint or measure, every image gets a safety-net row" % len(paths))
         A.cache = os.path.join(WORK, "member_cache"); os.makedirs(A.cache, exist_ok=True)
         open(os.path.join(A.cache, "index.csv"), "w", newline="\n").write("sha256\n")
@@ -223,7 +223,7 @@ if LC.ANCH["mode"] == "record":   # safety-net medians of the full test folder (
         for u in sorted(set(_fam) - {"unknown"}):
             if (_ok & (_fam == u)).any(): LC.a_val("safety|%s|%s" % (u, c), float(np.median(_v[_ok & (_fam == u)])))
 if not (len(d) == len(paths) and np.isfinite(d[VCOL].to_numpy(float)).all()):
-    # step 4 safety net (never used on the 309 test images): an image with a missing or non-finite value gets, per column, the median of
+    # new-image safety net (never used on the 309 test images): an image with a missing or non-finite value gets, per column, the median of
     # this run's finite rows of the same layout (hflip folded), else of all finite rows, else measure40.GLOBAL_FALLBACK (declared in PARAMS.md).
     import measure40 as M4
     names = [os.path.basename(p) for p in paths]
@@ -244,7 +244,7 @@ if not (len(d) == len(paths) and np.isfinite(d[VCOL].to_numpy(float)).all()):
     P("step 4 safety net: %d rows filled from layout / run medians: %s" % (len(filled), filled))
 d = d.sort_values("image_id", kind="stable")
 
-# ---------------------------------------------------------------- 7. optional: T1088 PA chain undo (R50b2)
+# ---------------------------------------------------------------- 7. optional: T1088 PA chain undo
 undo = None
 if A.t1088_pa_undo and not NOMEM:
     STATE["stage"] = "t1088_pa_undo"

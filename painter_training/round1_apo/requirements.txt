@@ -1,6 +1,6 @@
 # code/seg runtime pins. torch 2.11.0 (CUDA 12.8) comes from the pinned pytorch/pytorch:2.11.0-cuda12.8-cudnn9-runtime image
 # and is NEVER reinstalled here; torchvision 0.26.0 is the matching wheel (no-op when the image already has it).
-# Local smoke test ran with torch 2.11.0+cu128, timm 1.0.26, numpy 2.3.1, pillow 12.2.0, smp 0.5.0 (python 3.13).
+# A local test ran with torch 2.11.0+cu128, timm 1.0.26, numpy 2.3.1, pillow 12.2.0, smp 0.5.0 (python 3.13).
 torchvision==0.26.0
 segmentation-models-pytorch==0.5.0
 timm==1.0.26

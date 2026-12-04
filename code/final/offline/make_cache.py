@@ -1,12 +1,12 @@
 """OFFLINE (Stage A only; Stage B replaces it by running the painter + measure members on the input images).
 Copies the per-image member outputs that the clean chain starts from into a CONTENT-ADDRESSED cache: every image id is replaced by the
 sha256 of the image file's bytes, so build_final.py can look rows up by picture content and never by file name or number.
-Sources (all per-image outputs of code/measure/measure.py runs on the 309 test images, no labels inside):
-  runs/audit40/trees/{T_off,T_F}/{07d,07f,07h,07i}/runs/<member>_test/{pred,debug,fascicles[,local]}.csv, tex_test.csv, 07i/tex_test_rescue.csv
-  runs/measure/07i/20261026T071947Z/var_R_test/pred.csv        (raw R member, used by the G6C5 ratio guard)
-  runs/audit35/p1_cands_test.pkl                                (fascicle candidates with depth, used by D1)
-  runs/research34/fl_ends_reads.csv (test rows)                 (straight-aponeurosis FL reads, used by PEXT; per-image function of the pkls)
-Writes runs/rebuild/s2/member_cache/ + index.csv (sha256 -> nothing else; the original name is NOT stored).
+Sources (all per-image outputs of measure runs on the 309 test images, no labels inside):
+  per member of trees T_off and T_F: pred.csv, debug.csv, fascicles.csv[, local.csv]; tex_test.csv and tex_test_rescue.csv
+  pred.csv of the raw R member                                 (used by the G6C5 ratio guard)
+  p1_cands_test.pkl                                             (fascicle candidates with depth, used by D1)
+  fl_ends_reads.csv (test rows)                                 (straight-aponeurosis FL reads, used by PEXT; per-image function of the pkls)
+Writes a member_cache/ folder + index.csv (sha256 -> nothing else; the original name is NOT stored).
 python code/final/offline/make_cache.py <original image folder>"""
 import os, sys, glob, hashlib, pickle, shutil
 import pandas as pd

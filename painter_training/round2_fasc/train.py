@@ -2,14 +2,14 @@ import sys, time  # noqa: E401
 if __name__ == "__main__":
     print("BOOT", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "train.py", flush=True)
 
-"""train.py (brief 05a): one binary U-Net (apo or fasc) on the cache written by clean.py.
+"""train.py: one binary U-Net (apo or fasc) on the cache written by clean.py.
 
 BCE + soft Dice, AdamW + warmup + per-step cosine, fp16 autocast (never bf16: T4 has none), on-device augmentation
 (affine incl. hflip, brightness/contrast/gamma, speckle-like noise), best checkpoint by val Dice, `--max-minutes` budget:
 after the first epoch the planned epoch count is rescaled to fit the budget (cosine over the effective count) and a hard
 stop between steps keeps the best checkpoint. Only the best weights are written (no per-epoch checkpoints).
 
-Round 2 (brief 06b) flags, all OFF by default so the defaults reproduce round 1 exactly (run_smoke.py S30 proves it):
+Round 2 flags, all OFF by default so the defaults reproduce round 1 exactly (checked in the original job bundle):
   --target gauss --sigma S   soft Gaussian-profile line target (peak 1.0 on the painted line, sigma in train-scale px)
   --dice-w W                 loss = BCE + W * soft Dice (default 1.0 = round 1)
   --ema D                    EMA of the weights (decay D, warm-up min(D, (1+n)/(10+n))); val + checkpoint use the EMA copy
@@ -71,7 +71,7 @@ def dilate(y, d):
 
 
 def gauss_target(y, sigma):
-    """06b V1 soft line target. y (B,1,H,W) coverage 0..1. w = clamp(2y, 0, 1) (a pixel at least half covered by paint is ON
+    """V1 soft line target. y (B,1,H,W) coverage 0..1. w = clamp(2y, 0, 1) (a pixel at least half covered by paint is ON
     the line, the same 0.5 cut as the hard target), then a separable weighted max-dilation with exp(-d^2 / 2 sigma^2):
     G(x) = max_p w(p) * exp(-|x - p|^2 / (2 sigma^2)) over a (2r+1)^2 window, r = ceil(3 sigma). For a binary line this is the
     exact Gaussian of the Euclidean distance: 1.0 on the line, exp(-2) at 2 sigma, < 0.012 at 3 sigma, 0 beyond r."""
@@ -154,7 +154,7 @@ def main():
     ap.add_argument("--clean-dir", required=True)
     ap.add_argument("--task", choices=["apo", "fasc"], required=True)
     ap.add_argument("--encoder", default="tu-convnext_small")
-    ap.add_argument("--weights", default="imagenet", help="imagenet | none (smoke only)")
+    ap.add_argument("--weights", default="imagenet", help="imagenet | none (no pretrained encoder weights)")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--bs", type=int, default=8)
     ap.add_argument("--lr", type=float, default=3e-4)
@@ -166,12 +166,12 @@ def main():
     ap.add_argument("--hb-interval", type=float, default=30.0)
     ap.add_argument("--no-amp", action="store_true")
     ap.add_argument("--limit-train", type=int, default=0)
-    ap.add_argument("--target", choices=["dilate", "gauss"], default="dilate", help="06b: dilate = round 1")
+    ap.add_argument("--target", choices=["dilate", "gauss"], default="dilate", help="dilate = round 1")
     ap.add_argument("--sigma", type=float, default=1.5, help="gauss target sigma, px at the training scale")
     ap.add_argument("--dice-w", type=float, default=1.0, help="loss = BCE + dice_w * Dice (1.0 = round 1)")
     ap.add_argument("--ema", type=float, default=0.0, help="EMA decay (0 = off = round 1)")
-    ap.add_argument("--stem-skip", action="store_true", help="full-resolution conv stem skip (06b V2)")
-    ap.add_argument("--variant", default="", help="06b: weights/<variant>/, logs/train_<task>_<variant>.json")
+    ap.add_argument("--stem-skip", action="store_true", help="full-resolution conv stem skip (V2)")
+    ap.add_argument("--variant", default="", help="weights/<variant>/, logs/train_<task>_<variant>.json")
     a = ap.parse_args()
     assert a.ema == 0.0 or 0.0 < a.ema < 1.0, "--ema must be 0 (off) or in (0, 1)"
     assert a.variant == "" or all(ch.isalnum() or ch in "_-" for ch in a.variant), "bad --variant"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_remote.sh (brief 05a): the WHOLE segmentation job on a fresh Linux GPU box (also usable as a Kaggle GPU kernel payload).
+# run_remote.sh: the WHOLE segmentation job on a fresh Linux GPU box (also usable as a Kaggle GPU kernel payload).
 # Contract: env OUT_DIR (required), MAX_MINUTES (default 150). Kaggle token: env KAGGLE_API_TOKEN, else the file
 # $KAGGLE_TOKEN_FILE (default /root/.kaggle/access_token). Never echoes the token. No `set -x` anywhere.
 # Writes: OUT_DIR/STATE (download|clean|train_apo|train_fasc|infer|DONE|FAILED), OUT_DIR/FAILED_STAGE on failure, OUT_DIR/job.log,
@@ -13,7 +13,7 @@ set +x
 set -u
 
 SEG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODE="${MODE:-round1}"  # round1 = brief 05a behaviour (default, unchanged); round2 = brief 06b fascicle variants
+MODE="${MODE:-round1}"  # round1 = apo + fasc (default); round2 = fascicle variants
 case "$MODE" in round1|round2) ;; *) echo "FAILED unknown MODE=$MODE"; echo "FAILED" > "$OUT_DIR/STATE"; echo "download" > "$OUT_DIR/FAILED_STAGE"; exit 1;; esac
 MAX_MINUTES="${MAX_MINUTES:-150}"
 PYTHON="${PYTHON:-python3}"
@@ -86,7 +86,7 @@ trap 'fail "signal"' TERM INT HUP
 run_stage() { # $1 = state name, rest = command. Child runs in background so a signal reaches our trap at once.
   local st="$1"; shift
   set_state "$st"
-  if [ "${FAIL_AT:-}" = "$st" ]; then set -- bash -c 'echo "injected failure for the smoke test"; exit 3'; fi
+  if [ "${FAIL_AT:-}" = "$st" ]; then set -- bash -c 'echo "injected failure for a test"; exit 3'; fi
   "$@" &
   CHILD=$!
   wait "$CHILD"
@@ -169,7 +169,7 @@ TEST_DIR="$(find "$DATA_DIR" -type d -name test_set_v2 | head -1)"
 [ -n "$TEST_DIR" ] || fail "test_set_v2 directory not found after extraction"
 echo "data ready: $DATA_DIR test_dir=$TEST_DIR"
 
-# ================================================================ MODE=round2 (brief 06b): fascicle-only, three stacked variants
+# ================================================================ MODE=round2: fascicle-only, three stacked variants
 # V1 = gauss target + BCE/0.2 Dice + dup-mean + EMA at SIZE1; V2 = V1 + SIZE2 + stem skip; V3 = V2 with V3_ENCODER.
 # Every variant's train/infer is a SOFT stage: a failure or budget stop is recorded in VARIANTS.csv and the run continues; the
 # pack ships every variant whose maps verified. FAILED only if no variant produced maps (or a hard stage failed).
@@ -181,10 +181,10 @@ if [ "$MODE" = "round2" ]; then
   V2_ENCODER="${V2_ENCODER:-tu-convnext_small}"
   V3_ENCODER="${V3_ENCODER:-tu-efficientnetv2_rw_s}"
   V1_EPOCHS="${V1_EPOCHS:-$FASC_EPOCHS}"; V2_EPOCHS="${V2_EPOCHS:-$FASC_EPOCHS}"; V3_EPOCHS="${V3_EPOCHS:-$FASC_EPOCHS}"
-  V1_BS="${V1_BS:-$BS}"; V2_BS="${V2_BS:-4}"; V3_BS="${V3_BS:-4}"  # audit 07 F1: bs 6 at 1024 needs ~1.42x round-1 memory; bs 4 = 0.94x
+  V1_BS="${V1_BS:-$BS}"; V2_BS="${V2_BS:-4}"; V3_BS="${V3_BS:-4}"  # bs 6 at 1024 needs ~1.42x round-1 memory; bs 4 = 0.94x
   V1_MIN="${V1_MIN:-40}"; V2_MIN="${V2_MIN:-70}"; V3_MIN="${V3_MIN:-70}"
-  SIGMA="${SIGMA:-1.5}"; SIGMA2="${SIGMA2:-2.0}"  # audit 07 F5: V1 keeps SIGMA; V2/V3 (1024 px) use SIGMA2 (about equal physical line width)
-  DICE_W="${DICE_W:-0.2}"; EMA="${EMA:-0.999}"; DUP_MODE="${DUP_MODE:-mean}"  # DUP_MODE=mean acts as a "dup-union" (audit 07 F4)
+  SIGMA="${SIGMA:-1.5}"; SIGMA2="${SIGMA2:-2.0}"  # V1 keeps SIGMA; V2/V3 (1024 px) use SIGMA2 (about equal physical line width)
+  DICE_W="${DICE_W:-0.2}"; EMA="${EMA:-0.999}"; DUP_MODE="${DUP_MODE:-mean}"  # DUP_MODE=mean acts as a "dup-union"
   export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
   DUP_NOTE=""; [ "$DUP_MODE" = "mean" ] && DUP_NOTE=" (dup-union)"
   CLEAN1="$WORK/clean_s$SIZE1"
@@ -196,7 +196,7 @@ if [ "$MODE" = "round2" ]; then
   soft_stage() { # $1 = state name, rest = command. Returns the rc; never ends the run.
     local st="$1"; shift
     set_state "$st"
-    if injected "$st"; then set -- bash -c 'echo "injected failure for the smoke test"; exit 3'; fi
+    if injected "$st"; then set -- bash -c 'echo "injected failure for a test"; exit 3'; fi
     "$@" &
     CHILD=$!
     wait "$CHILD"
@@ -207,7 +207,7 @@ if [ "$MODE" = "round2" ]; then
   }
   budget_left2() { awk -v mx="$MAX_MINUTES" -v el="$(now_s)" -v rs="$INFER_RESERVE_MIN" 'BEGIN{printf "%.2f", mx - el/60.0 - rs - 2}'; }
 
-  if injected clean; then run_stage clean bash -c 'echo "injected failure for the smoke test"; exit 3'; fi
+  if injected clean; then run_stage clean bash -c 'echo "injected failure for a test"; exit 3'; fi
   run_stage clean "$PYTHON" -u "$SEG_DIR/clean.py" --data-root "$DATA_DIR" --out "$CLEAN1" --sets fasc --size "$SIZE1" \
     --dup-mode "$DUP_MODE" --limit "$CLEAN_LIMIT" --hb-interval "$HB_INTERVAL"
   HR_OK=1
@@ -218,7 +218,7 @@ if [ "$MODE" = "round2" ]; then
       --epochs "$ep" --bs "$2" --max-minutes "$3" --out "$OUT_DIR" --hb-interval "$HB_INTERVAL" --variant "$v" \
       --target gauss --sigma "$sig" --dice-w "$DICE_W" --ema "$EMA" $stem
   }
-  pack_round2() { # ships every variant in $OKV; result.tar.tmp then mv -> never a half tar; never writes DONE (audit 07 F2)
+  pack_round2() { # ships every variant in $OKV; result.tar.tmp then mv -> never a half tar; never writes DONE
     hb_start pack
     for c in "$CLEAN1" "$CLEAN2"; do
       [ -d "$c/fasc" ] || continue
@@ -273,7 +273,7 @@ if [ "$MODE" = "round2" ]; then
     TB="$(budget_left2)"
     VB="$(awk -v t="$TB" -v m="$vmin" 'BEGIN{printf "%.2f", (t < m ? t : m)}')"
     echo "variant $v budget: ${VB} min (cap ${vmin}, left ${TB})"
-    # audit 07 F3: a variant with less than half of its planned minutes would ship an under-trained model -> skip it
+    # a variant with less than half of its planned minutes would ship an under-trained model -> skip it
     if ! awk -v t="$VB" -v m="$vmin" 'BEGIN{exit !(t >= 0.5 * m)}'; then
       echo "SKIPPED_TIME $v budget ${VB} min < 0.5 x ${vmin}"
       echo "$v,$enc,$sz,${stem:+1},$VB,SKIPPED_TIME,SKIPPED" >> "$OUT_DIR/VARIANTS.csv"; continue
@@ -282,7 +282,7 @@ if [ "$MODE" = "round2" ]; then
     tstat=OK
     L0=$(wc -l < "$OUT_DIR/job.log")
     train_variant "train_fasc_$v" "$bs" "$VB" || tstat=FAILED
-    # audit 07 F1: one retry at half batch, only after a CUDA OOM of THIS attempt with no checkpoint written
+    # one retry at half batch, only after a CUDA OOM of THIS attempt with no checkpoint written
     if [ "$tstat" = "FAILED" ] && [ ! -f "$OUT_DIR/weights/$v/fasc_best.pt" ] && [ "$bs" -gt 2 ]; then
       sleep 1  # let the tee process substitution flush job.log
       if tail -n +$(( L0 + 1 )) "$OUT_DIR/job.log" | grep -qE "OutOfMemoryError|CUDA out of memory"; then
@@ -306,7 +306,7 @@ if [ "$MODE" = "round2" ]; then
         --hb-interval "$HB_INTERVAL" || istat=FAILED
     fi
     echo "$v,$enc,$sz,${stem:+1},$VB,$tstat,$istat" >> "$OUT_DIR/VARIANTS.csv"
-    if [ "$istat" = "OK" ]; then OKV="$OKV $v"; set_state "pack_$v"; pack_round2; fi  # audit 07 F2: a later TERM still leaves a verified tar
+    if [ "$istat" = "OK" ]; then OKV="$OKV $v"; set_state "pack_$v"; pack_round2; fi  # a later TERM still leaves a verified tar
   done
   echo "ROUND2 variants with verified maps:${OKV:- none}"
   cat "$OUT_DIR/VARIANTS.csv"
@@ -357,7 +357,7 @@ done
 [ -d "$CLEAN_DIR/overlays" ] && cp -r "$CLEAN_DIR/overlays" "$OUT_DIR/logs/clean/overlays"
 cp "$OUT_DIR/job.log" "$OUT_DIR/logs/job_at_pack.log"
 
-# secret scan (R5): the token must not appear in any shipped text file; SMOKE_PLANT_TOKEN is a smoke-test-only negative control
+# secret scan: the token must not appear in any shipped text file; SMOKE_PLANT_TOKEN is a negative control for this scan
 if [ "${SMOKE_PLANT_TOKEN:-0}" = "1" ]; then echo "planted: $KAGGLE_API_TOKEN" >> "$OUT_DIR/logs/job_at_pack.log"; fi
 leak=$(grep -rIlF -- "$KAGGLE_API_TOKEN" "$OUT_DIR/logs" "$OUT_DIR/results.csv" "$OUT_DIR/maps/MANIFEST.csv" 2>/dev/null | wc -l)
 [ "$leak" -eq 0 ] || fail "secret scan: token found in $leak shipped file(s)"
