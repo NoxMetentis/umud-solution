@@ -16,7 +16,7 @@ Constants written in `lib_chain.py`: R_G1 {Siemens 1.12, Lumify 0.84, T1200 0.90
 PHYS_FL_RATIO 1.0696; F1 shrink b 0.897; Siemens RF / GM PA shift -0.7272 / -0.6823 deg (literal size gate from public notebooks and literature);
 Lumify PA stretch 0.933 / 0.846; T1200 FL read at half-way depth (factor 0.5, chosen with LB information, declared);
 T1200 PA -0.54 deg (slope-excess mechanism at the LB-informed D1 depth, declared).
-T1200 is the Telemed 1200x800 layout: 18 scenes of 5 near-identical frames, 90 of the 309 test images (T1088: 10 scenes, 50 images). The two T1200 constants above are layout constants fitted with public leaderboard probes on these 18 scenes, not per-image values.
+T1200 is the Telemed 1200x800 layout: 18 scenes of 5 near-identical frames, 90 of the 309 test images (T1088: 10 scenes, 50 images). The two T1200 constants above are layout constants, not per-image values: the depth factor 0.5 was chosen after public leaderboard probes on these 18 scenes; for the PA shift -0.54 deg the lever was found with public leaderboard probes, and its size comes from the slope-excess rule at that depth.
 
 Stage B (code/final/members.py, measure40.py):
 - `measure40.py LAYOUT_FALLBACK`: per-layout medians of the 80 hand labels, used only when a measurement is impossible
@@ -27,7 +27,7 @@ Stage B (code/final/members.py, measure40.py):
   Trained on the competition training masks + public ImageNet encoders.
 
 ## Further leaderboard-informed choices
-All are global per-device or per-layout choices (no per-image or per-clip value), They are declared here because each choice was confirmed or selected after seeing public leaderboard scores.
+All are global per-device or per-layout choices (no per-image or per-clip value). They are declared here because each choice was confirmed or selected after seeing public leaderboard scores.
 - K1 / R_G1 anisotropy factors (Siemens 1.12, Lumify 0.84, T1200 0.907). The values come from physics (icon aspect, probe footprint). Adopting the stretch was confirmed on the leaderboard (0.288 vs 0.306).
 - PB bundle: PEXT (T1088 straight-aponeurosis FL top-up) and PPOOL (T1200 FL run mean). Both are label-free rules, adopted after a pre-registered leaderboard band.
 - G6CL selection (Lumify PA stretch 0.933 / 0.846). The factor is label-free, but it was selected after hand labels and a leaderboard score.
@@ -51,7 +51,7 @@ Default and `--t1088-pa-undo` outputs unchanged (7d36ee86 / 95beabc6).
   replace T1088 FL (`fl88`) and/or Telemed (T1088 + T1200) PA (`pa`) by the group mean. Reason: frames of one scene are near-identical, so
   within-scene spread is noise; the mean keeps each scene's level. No fitted value.
 - `--sie-refit`: Siemens PA += (w - 1) x (ens11 PA - N5b PA of tree T_F chain g1), w = `sie_refit.json` `pa_ensw` (0.55).
-  **Hand labels, declared**: w was fitted level-neutrally on the 35 Siemens rows of `answer_keys/user_test.v002.csv` (PA in true geometry);
+  **Hand labels, declared**: w was fitted level-neutrally on the 35 Siemens rows of `labels/user_test.v002.csv` (PA in true geometry);
   no label value is copied to any row. It FAILED its pre-registered home bar (nested gain negative) and is not used in any submitted file.
   `sie_refit.json` also lists the full-fit PA slope (0.95) and MT slope (1.00), which are not used by any option.
 

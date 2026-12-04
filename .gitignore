@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 # run outputs and downloaded inputs (never commit images or weights)
 /out/
+/mixed/
 /out_*/
 /data/
 /weights/

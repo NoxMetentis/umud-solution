@@ -1,6 +1,6 @@
 # Environment
 
-Install: `pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (Python 3.13; the extra index gives CPU-only torch wheels).
+Install: `pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu` (Python 3.12 or 3.13, tested 3.12.3 and 3.13.18; the extra index gives CPU-only torch wheels).
 `requirements.txt` pins every package the code imports. Which part needs what:
 
 | Step | Packages / tools |
@@ -8,10 +8,10 @@ Install: `pip install -r requirements.txt --extra-index-url https://download.pyt
 | our half from the member cache (`build_final.py`, README section 2) | numpy, pandas, scipy, pillow; any OS with Python 3.13 (Linux and Windows 11 give the same bytes); no system tool |
 | our half from raw images (`--weights`) | as above + torch, torchvision, segmentation-models-pytorch 0.5.0, timm 1.0.26; `--paint-device cuda` needs an NVIDIA GPU and a CUDA build of torch 2.11.0 |
 | blend (`blend_public.py`, `run_all.sh`) | **Linux** (the public solution's build stage imports the Unix-only module `resource`), bash, `sha256sum`; PyYAML, opencv-python-headless, scikit-image and openpyxl for the public solution's code |
-| public-solution chain on new images (`partner_rebuild/`) | everything above + **Tesseract OCR 5** on the PATH (Apache-2.0; `sudo apt-get install -y tesseract-ocr`), the public solution's public dataset, the competition data, a CUDA GPU for the orientation stage unless `UMUD_ORIENT_CPU=1`. The chain refuses to run without Tesseract. The public solution's build stage for the 309 test images does not call Tesseract |
+| public-solution chain on new images (`partner_rebuild/`) | everything above + **Tesseract OCR 5** on the PATH (Apache-2.0; `sudo apt-get install -y tesseract-ocr`), the public solution's public dataset, the competition data, a CUDA GPU for the orientation stage unless `UMUD_ORIENT_CPU=1`. Without Tesseract the chain still runs but cannot read the muscle tags of new images and prints one WARNING with the number of images it could not read (also listed as `ocr_failed` in the chain's `result.json`); check `tesseract --version` (5.x) before running. The public solution's build stage for the 309 test images does not call Tesseract |
 
 Our own muscle-tag reader (`code/final/tags.py`) does not use Tesseract: it matches 10 word templates by normalised cross-correlation.
-Our chain runs used a machine with internet access for the pip installs and for the pretrained-encoder files that timm loads; a run with internet off was tested only for the cached path and the blend, not for the chain.
+Our chain runs used a machine with internet access for the pip installs and downloads; the chain itself does not download encoder weights. A run with internet off was tested only for the cached path and the blend, not for the chain.
 
 ## Verified environments
 Kaggle Python image, CPU notebook, internet off (private Kaggle kernels built from this code; `verify/RESULTS.md`):

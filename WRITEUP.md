@@ -51,6 +51,7 @@ images and writes its own member cache. Both share steps 5-8 byte for byte.
 | **Our own manual labels of test images** (declared external data) | see 3.1 | own work, released with the package | `labels/user_test.v002.csv`, `labels/user_test_paclick.v001.csv` |
 | Public Kaggle notebooks (eason374, anat399, vera451) and Ritsche et al. 2022 (literature) | size gate behind the Siemens GM / RF PA shift (literal constants only) | public | constants in `lib_chain.py` |
 | ImageNet-pretrained encoders from timm (`convnext_small.in12k_ft_in1k`, `efficientnetv2_rw_s.ra2_in1k`) | painter initialisation | Apache-2.0 (timm pretrained configs) | downloaded by timm at training time |
+| ImageNet-pretrained encoders set in the public solution's training scripts: `resnet34` (smp / torchvision weights; fascicle U-Net++) and timm `convnext_small.fb_in22k_ft_in1k` (aponeurosis `apo_v2`, orientation `fasc_orient_v1`) | initialisation of our retrains of their networks | BSD-3-Clause (torchvision), Apache-2.0 (timm) | downloaded at training time only; the chain builds the networks without them and loads our checkpoints |
 
 ### 3.1 Hand labels of test images (declared)
 One team member labelled test images by hand with our label tool (not shipped; it only writes click tables). These labels are **never copied to an output row**.
@@ -74,12 +75,12 @@ All files are in `code/final/params/` (made by `code/final/offline/freeze_params
 | G6C Sigma (2x2), tau2 | `g6c.json` | 75 expert images (expert35 + NeuAge half A) |
 | PEXT k* | 0.8846 | mean of expert35 (0.7470) and NeuAge-A (1.0222) raw slopes |
 | OCR word templates | 10 crops | from 10 test images whose on-screen word was read by eye (pictures of screen words, no label value); cut at run time, see section 2 |
-| R_G1 anisotropy | Siemens 1.12, Lumify 0.84, T1200 0.907 | physics (icon aspect, probe footprint) |
+| R_G1 anisotropy | Siemens 1.12, Lumify 0.84, T1200 0.907 | physics (icon aspect, probe footprint); adoption confirmed on the leaderboard |
 | SUPPORT_MAX, Q_THR | 150.5972, 0.8583 | stored chain constants (expert data) |
 | PHYS_FL_RATIO | 1.0696 | expert data |
 | F1 shrink b | 0.897 | expert keys |
 | Siemens RF / GM PA shift | -0.7272 / -0.6823 deg | literal size gate (public notebooks + literature) |
-| Lumify PA stretch | 0.933 / 0.846 | calibrator sd ratios (label-free) |
+| Lumify PA stretch | 0.933 / 0.846 | calibrator sd ratios (label-free); selected after hand labels and a leaderboard score |
 | T1200 FL depth factor | 0.5 | **leaderboard-informed** (below) |
 | T1200 PA shift | -0.54 deg | slope-excess mechanism at the LB-informed depth (**leaderboard-informed**) |
 | LAYOUT_FALLBACK / GLOBAL_FALLBACK | per-layout medians | 80 hand labels (declared, fallback only) |
@@ -220,7 +221,7 @@ Training code: the three painters are covered by `painter_training/`; the offlin
 - **Weight:** 0.5, fixed in advance as plain equal weights; no leaderboard value chose it. Our leaderboard score was used once, to confirm the file (prediction 0.199 +- 0.008, written down before the submission).
 - **Home check of the weight** (their code run on the public OSF benchmark, no leaderboard): the 50/50 blend beats ours on expert35, 0.1241 against 0.1447 (difference -0.021, interval [-0.035, -0.005]), and in direction on NeuAge half A (0.3087 against 0.3115). Per-target weights 0.25 or 0.75 did not win on both sets (the two sets disagree on FL), so under the rule written beforehand we kept 0.5.
 - **One leaderboard-chosen value inside `final_A`**: J4, the Telemed MT constant -0.5 mm, a hand-picked point of the pre-declared grid {0, -0.25, -0.5, -0.8} chosen after one leaderboard score, "no offline justification" in their words (their `configs/final_A.yaml`). Their file without it is Final B (`configs/final_B.yaml`); in our blend it is -0.25 mm on the MT of the 140 Telemed images. Their other leaderboard-guided choices are binary method choices (`KNOWN_LIMITS.md` section 5).
-- **Not used:** their five leaderboard-tuned group constants (`final_A_lb.csv`, `A_plus_v2.csv`: Telemed PA/MT, T1088 PA, Siemens PA, Lumify PA); no other public notebook.
+- **Not used:** their five leaderboard-tuned group constants (`final_A_lb.csv`, `A_plus_v2.csv`: Telemed PA/MT, T1088 PA, Siemens PA, Lumify PA); no other public notebook in the final file (a 3-way blend with a third public notebook was submitted once; `KNOWN_LIMITS.md` section 5).
 - Their own development choices are described in their notebook (sections 5-7); we use `final_A` as published.
 - **Reproduce:** `code/final/blend_public.py --images <test folder> --ours <our csv> --public-repo <their dataset> --w 0.5 --out <csv>`. Their build stage runs in a child process exactly as in their notebook (cell 7). Renamed or shuffled files are mapped to the test names by sha256 (`code/final/params/public_test_index.csv`: 309 rows, no label value). A Kaggle CPU notebook gave 802a698b byte for byte; their `final_A` built there has sha 4178ed22 (`verify/RESULTS.md`).
 - **New images:** the public solution's networks are not public. `blend_public.py` runs their published pipeline with networks we retrained (section 5b, `KNOWN_LIMITS.md` section 2).

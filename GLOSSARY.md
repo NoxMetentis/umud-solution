@@ -27,7 +27,7 @@ Every short name used in this repository, defined once.
 | member cache | `member_cache/`: the stored per-image member results of the submitted run, keyed by the sha256 of each image file. |
 | chain | The fixed sequence of calibration, gating and averaging steps after the members (`lib_chain.py`). |
 | Stage A / Stage B | Stage A reads the member cache. Stage B (`--weights`) paints and measures from raw images and writes its own member cache. Both then run the same chain. |
-| calibrator | A per-member linear correction, fitted on expert35 and NeuAge (and, for PA, on the 28 PA clicks). |
+| calibrator | A per-member linear correction, fitted on expert35 plus NeuAge (FL, MT), the 28 PA clicks (PA) and the 80 MT hand labels (MT). |
 | N2, N3, N4, P1, P3 | Chain steps: N2/N3 physical-consistency fallbacks, N4 support gate, P1 quality gate, P3 scene median. |
 | F1 shrink | A fixed fascicle-length shrink (factor b = 0.897) towards a per-layout centre. |
 | G6C | A joint correction of PA and FL using a 2x2 covariance fitted on 75 expert images. G6CL is its Lumify PA stretch (0.933 / 0.846). |
